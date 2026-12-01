@@ -95,7 +95,12 @@ export function CatalogPage() {
   }, [page])
 
   function goTo(next: CatalogQuery) {
-    navigate({ search: catalogSearchString(next) })
+    const nextSearch = catalogSearchString(next)
+    // Mesmos critérios já aplicados: a URL não mudaria e nada aconteceria.
+    // Consulta de novo, para que o resultado seja reanunciado e a pessoa
+    // tenha um retorno da sua ação.
+    if (nextSearch === currentSearch) retry()
+    else navigate({ search: nextSearch })
   }
 
   const hrefForPage = (target: number) => ({ search: catalogSearchString({ ...query, page: target }) })
@@ -103,8 +108,10 @@ export function CatalogPage() {
 
   return (
     <>
-      <section className="intro" aria-labelledby="catalogo-titulo">
-        <h1 id="catalogo-titulo" ref={titleRef} tabIndex={-1}>
+      {/* Sem nome acessível de propósito: assim não vira uma "região" (landmark)
+          a mais; o conteúdo já está dentro do <main>. */}
+      <section className="intro">
+        <h1 ref={titleRef} tabIndex={-1}>
           Recursos educacionais sobre sustentabilidade
         </h1>
         <p className="intro__text">

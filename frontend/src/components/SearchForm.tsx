@@ -83,12 +83,17 @@ export function SearchForm({ initial, onSubmit, onClear }: SearchFormProps) {
         <p id={`${id}-busca-dica`} className="field-hint">
           Procura no título e na descrição. Ex.: energia solar
         </p>
-        {error && (
-          <p id={`${id}-busca-erro`} className="field-error">
-            <span aria-hidden="true">⚠ </span>
-            {error}
-          </p>
-        )}
+        {/* Região live sempre presente (vazia quando não há erro): o erro é
+            anunciado mesmo quando o foco já está no campo. Só mudar a
+            descrição (aria-describedby) de um campo já focado não gera anúncio. */}
+        <div aria-live="polite">
+          {error && (
+            <p id={`${id}-busca-erro`} className="field-error">
+              <span aria-hidden="true">⚠ </span>
+              {error}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="search-form__field">
