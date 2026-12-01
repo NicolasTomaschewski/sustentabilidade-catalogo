@@ -1,5 +1,6 @@
 """Funções de normalização de texto usadas na persistência e na busca."""
 
+import re
 import unicodedata
 
 
@@ -19,3 +20,19 @@ def normalize_for_search(value: str) -> str:
     decomposed = unicodedata.normalize("NFKD", value)
     without_accents = "".join(ch for ch in decomposed if not unicodedata.combining(ch))
     return collapse_spaces(without_accents.casefold())
+
+
+def extract_search_terms(value: str) -> list[str]:
+    """Divide o texto de busca em palavras normalizadas, sem repetição.
+
+    Considera palavra qualquer sequência de letras, dígitos ou "_"; pontuação
+    e espaços separam palavras. Exemplo: "Energia, SOLAR!" -> ["energia", "solar"].
+    """
+    words = re.findall(r"\w+", normalize_for_search(value))
+    return list(dict.fromkeys(words))  # remove repetidas mantendo a ordem
+
+
+def escape_like(value: str) -> str:
+    """Escapa os curingas do LIKE ("%" e "_") e o próprio caractere de escape,
+    para que sejam procurados literalmente. Usar com ESCAPE '\\'."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
