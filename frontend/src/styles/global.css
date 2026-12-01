@@ -1,4 +1,35 @@
-/* Estilos globais mínimos. O visual será definido na etapa de interface. */
+/*
+ * Estilos do catálogo.
+ * - Cores verificadas para contraste WCAG 2.2 AA (texto >= 4,5:1; componentes
+ *   e foco >= 3:1).
+ * - Tamanhos em rem: acompanham o zoom e o tamanho de fonte do navegador.
+ * - Layout fluido: sem larguras fixas que causem rolagem horizontal.
+ */
+
+:root {
+  --color-text: #1f2933;
+  --color-text-muted: #4a5560;
+  --color-bg: #f5f7f6;
+  --color-surface: #ffffff;
+  --color-border: #d5dbd8;
+  --color-border-strong: #6b7680; /* bordas de campos: 4,6:1 sobre branco */
+  --color-primary: #166534;
+  --color-primary-dark: #14532d;
+  --color-focus: #0b5394;
+  --color-error: #b42318;
+  --color-error-text: #8a1c1c;
+  --color-error-bg: #fdecec;
+  --color-notice-text: #713f12;
+  --color-notice-bg: #fef6e4;
+
+  --radius: 0.5rem;
+  --shadow: 0 1px 2px rgb(0 0 0 / 6%), 0 2px 8px rgb(0 0 0 / 5%);
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2.5rem;
+}
 
 *,
 *::before,
@@ -6,20 +37,545 @@
   box-sizing: border-box;
 }
 
-body {
-  margin: 0;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: #1a1a1a;
-  background: #ffffff;
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
-/* Foco sempre visível, com contraste alto. Nunca remover. */
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 var(--space-3);
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.5rem);
+}
+
+h2 {
+  font-size: 1.375rem;
+}
+
+h3 {
+  font-size: 1.125rem;
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--color-primary);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-primary-dark);
+  text-decoration-thickness: 2px;
+}
+
+/* Foco sempre visível e com alto contraste. O deslocamento faz o contorno ser
+   desenhado sobre o fundo ao redor (onde o contraste é verificado), e não
+   sobre o próprio botão. Nunca remover. */
 :focus-visible {
-  outline: 3px solid #0b5394;
+  outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+/* Títulos que recebem foco por programação (tabindex="-1") não precisam do
+   contorno de controle interativo, mas ficam com um indicador discreto. */
+h1[tabindex='-1']:focus,
+h2[tabindex='-1']:focus,
+main[tabindex='-1']:focus {
+  outline: none;
+}
+
+h1[tabindex='-1']:focus-visible,
+h2[tabindex='-1']:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 4px;
+}
+
+/* --- Utilitários ---------------------------------------------------------- */
+
+/* Esconde visualmente, mas mantém o conteúdo para leitores de tela. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.container {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  /* Só o espaçamento lateral: o vertical fica a cargo de cada região
+     (ex.: <main>), sem ser sobrescrito por esta classe. */
+  padding-inline: var(--space-3);
+}
+
+/* Link "Pular para o conteúdo": aparece ao receber foco pelo teclado. */
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -100%;
+  z-index: 10;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+  font-weight: 600;
+  border-radius: var(--radius);
+}
+
+.skip-link:focus {
+  top: var(--space-2);
+}
+
+/* --- Cabeçalho e rodapé ----------------------------------------------------- */
+
+.site-header {
+  background: var(--color-primary-dark);
+  color: #ffffff;
+}
+
+.site-header__inner {
+  padding-block: var(--space-3);
+}
+
+.site-header__brand {
+  color: #ffffff;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-header__brand:hover {
+  color: #ffffff;
+  text-decoration: underline;
+}
+
+/* Sobre o fundo verde, o foco azul teria pouco contraste: usa contorno branco. */
+.site-header__brand:focus-visible {
+  outline-color: #ffffff;
+}
+
+main {
+  flex: 1;
+  padding-block: var(--space-5);
+}
+
+.site-footer {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+  padding-block: var(--space-4);
+}
+
+/* --- Introdução ------------------------------------------------------------- */
+
+.intro__text {
+  max-width: 48rem;
+  font-size: 1.125rem;
+  color: var(--color-text-muted);
+}
+
+/* --- Formulário de busca ---------------------------------------------------- */
+
+.search-form {
+  display: grid;
+  gap: var(--space-3);
+  margin-block: var(--space-4) var(--space-5);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.search-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.search-form__field label {
+  font-weight: 600;
+}
+
+.field-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.field-error {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--color-error);
+}
+
+input,
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+}
+
+input[aria-invalid='true'] {
+  border: 2px solid var(--color-error);
+}
+
+.search-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-end;
+}
+
+/* Telas médias: busca ocupa a linha inteira; tema e formato lado a lado. */
+@media (min-width: 40rem) {
+  .search-form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .search-form__field--search,
+  .search-form__actions {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Telas largas: tudo em uma linha. Os campos alinham pelo topo (rótulos na
+   mesma altura); dica e mensagem de erro ficam abaixo do campo de busca sem
+   deslocar os demais. */
+@media (min-width: 64rem) {
+  .search-form {
+    grid-template-columns: 2fr 1fr 1fr auto;
+    align-items: start;
+  }
+
+  .search-form__field--search,
+  .search-form__actions {
+    grid-column: auto;
+  }
+
+  /* Alinha o botão com os campos: altura do rótulo + espaçamento. */
+  .search-form__actions {
+    padding-top: calc(1.6rem + var(--space-1));
+  }
+}
+
+/* --- Botões ------------------------------------------------------------------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem; /* alvo de toque confortável (44px) */
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  border-radius: var(--radius);
+  border: 2px solid var(--color-primary);
+  cursor: pointer;
+}
+
+.button--primary {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.button--primary:hover {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #ffffff;
+}
+
+.button--secondary {
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+}
+
+.button--secondary:hover {
+  background: #ecf5ef;
+  color: var(--color-primary-dark);
+}
+
+/* --- Resultados ----------------------------------------------------------------- */
+
+.results__summary {
+  font-weight: 600;
+}
+
+.resource-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.resource-list > li {
+  display: flex;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.card__title {
+  order: 1;
+}
+
+.card__title a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.card__title a:hover {
+  color: var(--color-primary-dark);
+  text-decoration: underline;
+}
+
+/* Os selos aparecem visualmente acima do título, mas no código vêm depois
+   dele: o título é a primeira informação lida por leitores de tela. */
+.card__badges {
+  order: 0;
+}
+
+.card__description {
+  order: 2;
+  color: var(--color-text-muted);
+}
+
+.card__meta {
+  order: 3;
+  margin-top: auto;
+  margin-bottom: 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* --- Selos de tema e formato ----------------------------------------------------- */
+
+.card__badges,
+.detail__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.125rem var(--space-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+/* Formato: selo neutro com borda, distinto visualmente dos temas. */
+.badge--format {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border-strong);
+}
+
+/* Temas: cor de fundo clara com texto escuro (contraste >= 7,7:1). */
+.badge--agua {
+  background: #e0f2fe;
+  color: #0c4a6e;
+}
+
+.badge--energia {
+  background: #fef3c7;
+  color: #713f12;
+}
+
+.badge--residuos {
+  background: #ececef;
+  color: #3f3f46;
+}
+
+.badge--biodiversidade {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.badge--mudancas_climaticas {
+  background: #ffedd5;
+  color: #7c2d12;
+}
+
+.badge--consumo_consciente {
+  background: #f3e8ff;
+  color: #581c87;
+}
+
+/* --- Paginação --------------------------------------------------------------------- */
+
+.pagination {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.pagination > :first-child {
+  justify-self: start;
+}
+
+.pagination > :last-child {
+  justify-self: end;
+}
+
+.pagination__current {
+  margin: 0;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Em telas estreitas, os botões ficam em linhas próprias. */
+@media (max-width: 30rem) {
+  .pagination {
+    grid-template-columns: 1fr;
+  }
+
+  .pagination > * {
+    justify-self: stretch !important;
+  }
+
+  .pagination__current {
+    order: -1;
+  }
+}
+
+/* --- Mensagens de estado ------------------------------------------------------------- */
+
+.status-message {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-left-width: 0.375rem;
+  border-radius: var(--radius);
+}
+
+.status-message__title {
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+
+.status-message--loading {
+  border-left-color: var(--color-border-strong);
+}
+
+.status-message--empty {
+  border-left-color: var(--color-primary);
+}
+
+/* Erro: além da cor, o título e o botão deixam claro que houve falha. */
+.status-message--error {
+  background: var(--color-error-bg);
+  color: var(--color-error-text);
+  border-color: var(--color-error);
+}
+
+.status-message > :last-child {
+  margin-bottom: 0;
+}
+
+/* --- Detalhe ----------------------------------------------------------------------------- */
+
+.detail {
+  max-width: 48rem;
+}
+
+.back-link {
+  font-weight: 600;
+}
+
+.detail__description {
+  font-size: 1.125rem;
+}
+
+.detail__info {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0 0 var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+@media (min-width: 40rem) {
+  .detail__info {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.detail__info dt {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.detail__info dd {
+  margin: 0;
+}
+
+.notice {
+  padding: var(--space-3);
+  background: var(--color-notice-bg);
+  color: var(--color-notice-text);
+  border-radius: var(--radius);
+  font-size: 0.9375rem;
+}
+
+/* --- Preferência por menos movimento ------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   *,

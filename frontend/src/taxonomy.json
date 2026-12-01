@@ -1,0 +1,17 @@
+{
+  "themes": {
+    "agua": "Água",
+    "energia": "Energia",
+    "residuos": "Resíduos",
+    "biodiversidade": "Biodiversidade",
+    "mudancas_climaticas": "Mudanças climáticas",
+    "consumo_consciente": "Consumo consciente"
+  },
+  "formats": {
+    "video": "Vídeo",
+    "jogo": "Jogo",
+    "texto": "Texto",
+    "podcast": "Podcast",
+    "infografico": "Infográfico"
+  }
+}
