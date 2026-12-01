@@ -62,6 +62,9 @@ def create_app(engine: Engine) -> FastAPI:
 
     app = FastAPI(
         title="Catálogo de Recursos Educacionais sobre Sustentabilidade",
+        # operationId da OpenAPI = nome da função da rota (ex.: "list_resources"),
+        # em vez do nome longo gerado por padrão.
+        generate_unique_id_function=lambda route: route.name,
         description=API_DESCRIPTION,
         version="1.0.0",
         openapi_tags=[

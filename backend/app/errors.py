@@ -6,10 +6,11 @@ Formatos de resposta:
   Mesma estrutura do FastAPI, com a mensagem traduzida para português.
 
 Erros inesperados (500) nunca expõem stack trace ou detalhes internos ao
-cliente: o detalhe completo vai apenas para o log do servidor.
+cliente. O registro do erro fica a cargo do servidor: depois que este módulo
+responde, o Starlette relança a exceção e o uvicorn grava o stack trace no
+log ("Exception in ASGI application").
 """
 
-import logging
 from collections.abc import Callable
 from http import HTTPStatus
 from typing import Any
@@ -18,8 +19,6 @@ from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
-
-logger = logging.getLogger("uvicorn.error")
 
 # Mensagens em português para os erros HTTP gerados pelo próprio framework
 # (por exemplo, endereço inexistente). Erros levantados pelas rotas já trazem
@@ -55,16 +54,14 @@ def translate_validation_error(error: dict[str, Any]) -> dict[str, Any]:
     return {"loc": list(error["loc"]), "msg": message, "type": error["type"]}
 
 
-async def validation_error_handler(_request: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, RequestValidationError)
+async def validation_error_handler(_request: Request, exc: RequestValidationError) -> JSONResponse:
     return JSONResponse(
         status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
         content={"detail": [translate_validation_error(e) for e in exc.errors()]},
     )
 
 
-async def http_error_handler(_request: Request, exc: Exception) -> JSONResponse:
-    assert isinstance(exc, StarletteHTTPException)
+async def http_error_handler(_request: Request, exc: StarletteHTTPException) -> JSONResponse:
     detail = exc.detail
     # A mensagem padrão do framework é a frase HTTP em inglês ("Not Found").
     if detail == HTTPStatus(exc.status_code).phrase:
@@ -76,8 +73,7 @@ async def http_error_handler(_request: Request, exc: Exception) -> JSONResponse:
     )
 
 
-async def unexpected_error_handler(request: Request, exc: Exception) -> JSONResponse:
-    logger.exception("Erro inesperado em %s %s", request.method, request.url.path, exc_info=exc)
+async def unexpected_error_handler(_request: Request, _exc: Exception) -> JSONResponse:
     return JSONResponse(
         status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
         content={"detail": "Erro interno do servidor. Tente novamente mais tarde."},
