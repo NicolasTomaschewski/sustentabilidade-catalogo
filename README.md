@@ -7,9 +7,8 @@ Sustentabilidade para o público juvenil*).
 O projeto é composto por uma **API REST** (FastAPI + SQLite) e uma
 **interface web acessível** (React + TypeScript + Vite) que consome a API.
 
-> **Estado atual:** ambiente, modelo de dados e carga de demonstração
-> prontos. Os endpoints da API e a interface do catálogo ainda serão
-> implementados.
+> **Estado atual:** API REST concluída (listagem com filtros e paginação,
+> busca e detalhe), com testes. A interface web ainda será implementada.
 
 ## Tecnologias
 
@@ -27,6 +26,11 @@ O projeto é composto por uma **API REST** (FastAPI + SQLite) e uma
 ├── backend/
 │   ├── app/                 # código da API
 │   │   ├── main.py          # cria a aplicação FastAPI (create_app) e a inicialização
+│   │   ├── routers/
+│   │   │   └── resources.py # rotas /api/v1/resources (parâmetros e respostas HTTP)
+│   │   ├── schemas.py       # schemas Pydantic: formato público das respostas e regras da busca
+│   │   ├── crud.py          # consultas ao banco: filtros, busca, ordenação e paginação
+│   │   ├── errors.py        # tratamento centralizado de erros (mensagens em português)
 │   │   ├── config.py        # configuração via variáveis de ambiente
 │   │   ├── database.py      # engine, sessões e criação das tabelas
 │   │   ├── models.py        # modelo Resource, enums de tema/formato e limites
@@ -172,10 +176,134 @@ Na API, a faixa etária será exposta como um objeto
 | **Banco (SQLite)** | Campos obrigatórios (`NOT NULL`), texto não vazio, tamanho máximo, link `http(s)://`, link único, faixa etária válida, tema e formato entre os valores aceitos. Vale para qualquer escrita: API, carga ou SQL manual. | `CHECK`, `UNIQUE` e `NOT NULL` em `app/models.py` |
 | **ORM (SQLAlchemy)** | Rejeita tema ou formato inválido antes de enviar ao banco. | tipo `Enum` em `app/models.py` |
 | **Carga de dados** | Converte tema e formato do JSON para os enums; valor inválido interrompe a carga antes de gravar. A carga é uma transação única: se um registro violar uma regra, nada é gravado. | `app/seed.py` |
-| **API (Pydantic)** | Parâmetros de consulta e formato das respostas, com mensagens de erro ao cliente. | *a implementar na etapa da API* |
+| **API (FastAPI + Pydantic)** | Tipos e limites dos parâmetros (`page`, `page_size`, `theme`, `format`, `resource_id`) e regras do termo de busca. Valor inválido → HTTP 422 com mensagem em português. | `app/routers/resources.py` e `app/schemas.py` |
 
 Observação: o SQLite **não** aplica o tamanho declarado em `VARCHAR(n)`. Por
 isso os limites de tamanho são garantidos por restrições `CHECK` explícitas.
+
+## API REST
+
+Base: `http://127.0.0.1:8000/api/v1`. Documentação interativa (Swagger UI)
+em <http://127.0.0.1:8000/docs> e especificação OpenAPI em
+<http://127.0.0.1:8000/openapi.json>.
+
+| Método e rota | Descrição | Respostas |
+|---|---|---|
+| `GET /resources` | Lista recursos, com filtros e paginação | 200, 422 |
+| `GET /resources/search?q=termo` | Busca por palavra-chave no título e na descrição, com filtros e paginação | 200, 422 |
+| `GET /resources/{resource_id}` | Detalhes de um recurso | 200, 404, 422 |
+
+### Parâmetros
+
+| Parâmetro | Rotas | Regras |
+|---|---|---|
+| `theme` | listagem, busca | Opcional. Um dos valores de tema da tabela acima. |
+| `format` | listagem, busca | Opcional. Um dos valores de formato da tabela acima. |
+| `page` | listagem, busca | Inteiro ≥ 1. Padrão: 1. |
+| `page_size` | listagem, busca | Inteiro de 1 a 50. Padrão: 10. |
+| `q` | busca | Obrigatório. De 2 a 100 caracteres após remover espaços das extremidades; precisa conter ao menos uma letra ou número. |
+| `resource_id` | detalhe | Inteiro ≥ 1. |
+
+### Comportamento
+
+- **Filtros combinados:** `theme` e `format` juntos retornam apenas recursos
+  que atendem aos dois.
+- **Paginação:** as respostas de lista trazem `items`, `total` (total de
+  resultados), `page`, `page_size` e `total_pages`. Uma página além da última
+  retorna **200** com `items: []` e o `total` real; sem resultados,
+  `total_pages` é 0.
+- **Ordenação:** alfabética pelo título, sem diferenciar acentos e
+  maiúsculas; o `id` desempata. A ordem fixa garante que a paginação não
+  repita nem pule itens.
+- **Busca:**
+  - o termo é dividido em palavras (letras e números; pontuação separa
+    palavras) e **todas** precisam aparecer no título ou na descrição, em
+    qualquer ordem e em qualquer um dos dois campos: `energia solar` e
+    `solar energia` têm o mesmo resultado;
+  - não diferencia maiúsculas, minúsculas nem acentos: `agua` encontra
+    "Água";
+  - cada palavra é procurada como trecho: `recicla` encontra "reciclagem";
+  - `%` e `_` são tratados como caracteres comuns, não como curingas;
+  - termo ausente, vazio, só com espaços, com menos de 2 ou mais de 100
+    caracteres, ou sem letras/números → **422**.
+- **Parâmetros desconhecidos** (por exemplo, `?tema=agua`) são **ignorados**,
+  comportamento padrão do FastAPI.
+
+### Erros
+
+| Código | Quando | Corpo |
+|---|---|---|
+| 404 | Recurso inexistente | `{"detail": "Recurso não encontrado."}` |
+| 404 | Endereço (rota) inexistente | `{"detail": "Endereço não encontrado."}` |
+| 405 | Método diferente de GET | `{"detail": "Método não permitido para este endereço."}` |
+| 422 | Parâmetro inválido (um item por problema) | `{"detail": [{"loc": [...], "msg": "...", "type": "..."}]}` |
+| 500 | Erro inesperado | `{"detail": "Erro interno do servidor. Tente novamente mais tarde."}` |
+
+As mensagens estão em português. Erros inesperados não expõem detalhes
+internos: o rastreamento completo vai apenas para o log do servidor.
+
+### Exemplos
+
+Filtros combinados:
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/resources?theme=agua&format=video"
+```
+
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "Caminho da água: do rio à torneira",
+      "description": "Vídeo curto que acompanha o percurso da água desde a captação no rio até a chegada às casas, passando pelo tratamento e pela distribuição.",
+      "theme": "agua",
+      "format": "video",
+      "age_range": {"min": 10, "max": 14},
+      "link": "https://example.org/demo/recursos/caminho-da-agua",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "page_size": 10,
+  "total_pages": 1
+}
+```
+
+Busca com várias palavras, em qualquer ordem:
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/resources/search?q=solar%20energia"
+```
+
+Recurso inexistente (HTTP 404):
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/resources/999"
+```
+
+```json
+{"detail": "Recurso não encontrado."}
+```
+
+Parâmetro inválido (HTTP 422):
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/resources?page_size=51"
+```
+
+```json
+{
+  "detail": [
+    {
+      "loc": ["query", "page_size"],
+      "msg": "Deve ser menor ou igual a 50.",
+      "type": "less_than_equal"
+    }
+  ]
+}
+```
 
 ## Frontend (interface web)
 
@@ -228,6 +356,12 @@ npm run build       # build de produção
   da API iniciarem ao mesmo tempo sobre um banco vazio, mais de um pode
   tentar a carga; os ids fixos impedem duplicação, mas a inicialização do
   segundo falharia. O projeto roda com um único processo.
+- **Busca por trecho com `LIKE`.** Adequada a um catálogo pequeno; não há
+  ranking de relevância nem tolerância a erros de digitação. Para volumes
+  maiores, o caminho seria a busca textual do banco (FTS5 no SQLite ou
+  `tsvector` no PostgreSQL).
+- **Swagger UI depende de internet.** A página `/docs` carrega seus arquivos
+  JavaScript e CSS de uma CDN; a API e o `/openapi.json` funcionam offline.
 - **Tipagem flexível do SQLite.** O SQLite aceita, por SQL manual, texto em
   colunas inteiras. Pela aplicação isso não ocorre, pois o ORM e a API
   tipam os valores.

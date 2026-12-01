@@ -35,7 +35,7 @@ abaixo como decisão de modelagem ou de projeto, e não como requisito.
 | — | **Limites de tamanho** (título 200, descrição 2000, licença 200, link 2048 caracteres) garantidos por `CHECK` no banco, porque o SQLite ignora o tamanho de `VARCHAR(n)`. Os limites são decisão de modelagem. |
 | — | **Busca sem acentos**: coluna interna `search_text` com título e descrição normalizados, mantida por eventos do ORM. |
 
-## API REST (a implementar)
+## API REST
 
 | Id | Decisão |
 |---|---|
@@ -46,7 +46,18 @@ abaixo como decisão de modelagem ou de projeto, e não como requisito.
 | K | `page ≥ 1`; `page_size` entre 1 e 50, padrão 10. |
 | L | Erros 404 e 500 no formato `{"detail": "mensagem em português"}`, sem stack trace. Validação 422 pelo mecanismo padrão do FastAPI, com mensagens em português e indicação dos campos inválidos. |
 | M | Parâmetros de consulta desconhecidos são ignorados (comportamento padrão do FastAPI) e isso é documentado. |
-| N | Rótulos de tema e formato fixos no frontend, com teste garantindo consistência com os enums do backend. Sem rota adicional para rótulos. |
+| N | Rótulos de tema e formato fixos no frontend, com teste garantindo consistência com os enums do backend. Sem rota adicional para rótulos. *(etapa do frontend)* |
+
+Decisões de implementação tomadas na etapa da API:
+
+| Decisão | Motivo |
+|---|---|
+| Camadas: `routers/` (HTTP), `schemas.py` (contrato público), `crud.py` (consultas), `models.py` (banco), `errors.py` (erros) | Cada arquivo tem uma responsabilidade; as rotas não montam SQL e as consultas não conhecem HTTP. |
+| Ordenação pela coluna `search_text`, com `id` como desempate | `search_text` começa pelo título normalizado, então a ordem é alfabética sem diferenciar acentos e maiúsculas (a ordenação nativa do SQLite poria "Água" depois de "Zebra"). Ordem fixa é necessária para a paginação não repetir nem pular itens. |
+| Palavra de busca = sequência de letras/números (`\w+`); pontuação separa palavras | "energia, solar" funciona como "energia solar"; termo sem nenhuma letra ou número ("!!") é inválido (422). |
+| `%` e `_` escapados no `LIKE` | Sem escape, `_` e `%` funcionariam como curingas e trariam resultados indevidos. |
+| 404 de rota inexistente e 405 também em português | Mantém o formato `{"detail": ...}` consistente em todos os erros, não apenas nos gerados pelas rotas. |
+| Mensagens 422 traduzidas por tipo de erro; tipos sem tradução mantêm a mensagem original | Preserva a informação útil (`loc`, `type`) e evita perder detalhes em casos não previstos. |
 
 ## Fora do escopo
 
