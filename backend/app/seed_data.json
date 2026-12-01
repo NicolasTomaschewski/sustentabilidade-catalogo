@@ -1,0 +1,137 @@
+{
+  "_aviso": "Todos os recursos deste arquivo são FICTÍCIOS e servem apenas para demonstração do catálogo. Os links usam o domínio example.org, reservado para exemplos pela RFC 2606, e não apontam para recursos publicados. Por isso nenhum recurso tem licença de uso atribuída.",
+  "resources": [
+    {
+      "id": 1,
+      "title": "Caminho da água: do rio à torneira",
+      "description": "Vídeo curto que acompanha o percurso da água desde a captação no rio até a chegada às casas, passando pelo tratamento e pela distribuição.",
+      "theme": "agua",
+      "format": "video",
+      "age_min": 10,
+      "age_max": 14,
+      "link": "https://example.org/demo/recursos/caminho-da-agua",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 2,
+      "title": "Detetives do desperdício de água",
+      "description": "Jogo em que a turma investiga vazamentos e hábitos de desperdício em uma casa e propõe soluções para economizar água.",
+      "theme": "agua",
+      "format": "jogo",
+      "age_min": 8,
+      "age_max": 12,
+      "link": "https://example.org/demo/recursos/detetives-do-desperdicio",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 3,
+      "title": "Guia rápido de economia de água em casa",
+      "description": "Infográfico com dicas práticas para reduzir o consumo de água no banho, na cozinha e na limpeza da casa.",
+      "theme": "agua",
+      "format": "infografico",
+      "age_min": 10,
+      "age_max": 17,
+      "link": "https://example.org/demo/recursos/guia-economia-de-agua",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 4,
+      "title": "Energia solar explicada para iniciantes",
+      "description": "Vídeo que explica como os painéis fotovoltaicos transformam a luz do Sol em eletricidade e onde essa tecnologia já é usada no Brasil.",
+      "theme": "energia",
+      "format": "video",
+      "age_min": 12,
+      "age_max": 17,
+      "link": "https://example.org/demo/recursos/energia-solar-iniciantes",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 5,
+      "title": "Quiz: de onde vem a energia elétrica?",
+      "description": "Jogo de perguntas e respostas sobre fontes de energia renováveis e não renováveis, com explicações após cada resposta.",
+      "theme": "energia",
+      "format": "jogo",
+      "age_min": 11,
+      "age_max": 15,
+      "link": "https://example.org/demo/recursos/quiz-energia-eletrica",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 6,
+      "title": "Separação de resíduos na escola",
+      "description": "Texto com orientações para organizar a coleta seletiva na escola, explicando as cores das lixeiras e o destino de cada tipo de resíduo.",
+      "theme": "residuos",
+      "format": "texto",
+      "age_min": 10,
+      "age_max": 14,
+      "link": "https://example.org/demo/recursos/separacao-de-residuos",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 7,
+      "title": "Podcast Lixo Zero Jovem",
+      "description": "Episódios em que estudantes conversam sobre reciclagem, compostagem e como reduzir o lixo produzido no dia a dia.",
+      "theme": "residuos",
+      "format": "podcast",
+      "age_min": 14,
+      "age_max": 18,
+      "link": "https://example.org/demo/recursos/podcast-lixo-zero",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 8,
+      "title": "Polinizadores e a produção de alimentos",
+      "description": "Texto sobre o papel das abelhas e de outros polinizadores na biodiversidade e na produção de frutas e verduras.",
+      "theme": "biodiversidade",
+      "format": "texto",
+      "age_min": 12,
+      "age_max": 16,
+      "link": "https://example.org/demo/recursos/polinizadores",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 9,
+      "title": "Expedição Mata Atlântica",
+      "description": "Jogo de exploração em que a pessoa jogadora conhece espécies da Mata Atlântica e as ameaças ao bioma.",
+      "theme": "biodiversidade",
+      "format": "jogo",
+      "age_min": 10,
+      "age_max": 14,
+      "link": "https://example.org/demo/recursos/expedicao-mata-atlantica",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 10,
+      "title": "Mudanças climáticas: causas e consequências",
+      "description": "Vídeo que apresenta o efeito estufa, o aquecimento global e seus impactos sobre o clima, a água e a produção de energia.",
+      "theme": "mudancas_climaticas",
+      "format": "video",
+      "age_min": 14,
+      "age_max": 18,
+      "link": "https://example.org/demo/recursos/mudancas-climaticas",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 11,
+      "title": "Consumo consciente: antes de comprar, pense",
+      "description": "Texto com perguntas para refletir antes de uma compra e exemplos de como reutilizar, consertar e compartilhar objetos.",
+      "theme": "consumo_consciente",
+      "format": "texto",
+      "age_min": 13,
+      "age_max": 18,
+      "link": "https://example.org/demo/recursos/consumo-consciente",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 12,
+      "title": "Moda sustentável e reaproveitamento de roupas",
+      "description": "Podcast sobre o impacto ambiental da indústria da moda e ideias para trocar, customizar e reaproveitar roupas.",
+      "theme": "consumo_consciente",
+      "format": "podcast",
+      "age_min": 14,
+      "age_max": 18,
+      "link": "https://example.org/demo/recursos/moda-sustentavel",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    }
+  ]
+}
