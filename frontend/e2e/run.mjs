@@ -106,6 +106,10 @@ try {
     'Selo de tema com texto (e prefixo para leitores de tela)',
     (await b.eval(`document.querySelector('.card .badge--theme').textContent`)) === 'Tema: Água',
   )
+  const { nodes } = await b.send('Accessibility.getFullAXTree')
+  const regions = nodes.filter((n) => !n.ignored && n.role?.value === 'region').map((n) => n.name?.value)
+  check('Uma única região nomeada ("Resultados"), sem regiões supérfluas', JSON.stringify(regions) === JSON.stringify(['Resultados']), JSON.stringify(regions))
+  check('Lista de cards com role="list" explícito (preserva a lista no Safari)', (await b.eval(`document.querySelector('.resource-list').getAttribute('role')`)) === 'list')
   check('Faixa etária no card', (await b.eval(`document.querySelector('.card__meta').textContent`)) === 'Faixa etária: 10 a 14 anos')
   await shot('01-inicio-desktop')
 
@@ -136,6 +140,14 @@ try {
   check('Filtro por tema: todos de Água', await b.eval(`[...document.querySelectorAll('.card .badge--theme')].every((e) => e.textContent === 'Tema: Água')`))
   check('Foco permanece em "Buscar" após enviar', (await b.focused()) === 'button: Buscar', await b.focused())
   check('Sem paginação quando há 1 página', !(await b.eval(`Boolean(document.querySelector('nav.pagination'))`)))
+  const apiCalls = () => b.eval(`performance.getEntriesByType('resource').filter((e) => e.name.includes('/api/')).length`)
+  const callsBefore = await apiCalls()
+  await focusControl('Buscar')
+  await b.enter()
+  await b.waitFor(`performance.getEntriesByType('resource').filter((e) => e.name.includes('/api/')).length > ${callsBefore}`)
+  await waitLoaded()
+  check('"Buscar" sem mudar os critérios consulta de novo (e reanuncia)', (await apiCalls()) > callsBefore)
+  check('... mantendo o resultado e o foco', (await statusText()) === '3 recursos encontrados. Página 1 de 1.' && (await b.focused()) === 'button: Buscar', `${await statusText()} / ${await b.focused()}`)
 
   await setSelect('Formato', 'video')
   await focusControl('Buscar')
@@ -191,6 +203,10 @@ try {
   section('Validação do termo de busca')
   await b.goto(`${BASE}/`)
   await waitLoaded()
+  check(
+    'Região live para erros do formulário já existe (vazia) antes do erro',
+    await b.eval(`(() => { const r = document.querySelector('.search-form [aria-live]'); return r !== null && r.textContent.trim() === '' })()`),
+  )
   await focusSearchInput()
   await b.type(' a ')
   await b.enter()
@@ -202,6 +218,10 @@ try {
     await b.eval(`document.querySelector('input[type=search]').getAttribute('aria-describedby').split(' ').includes(document.querySelector('.field-error').id)`),
   )
   check('Foco no campo com erro', (await b.focused()) === 'input: Palavra-chave', await b.focused())
+  check(
+    'Erro dentro da região live (anunciado mesmo com o foco já no campo)',
+    await b.eval(`Boolean(document.querySelector('.field-error')?.closest('[aria-live]'))`),
+  )
   check('Nenhuma chamada feita (URL inalterada)', (await path()) === '/')
   await shot('03-erro-validacao')
 
@@ -221,7 +241,13 @@ try {
     JSON.stringify(await b.eval(`[...document.querySelectorAll('dt')].map((e) => e.textContent)`)) ===
       JSON.stringify(['Tema', 'Formato', 'Faixa etária recomendada', 'Licença']),
   )
+  check(
+    'Nome acessível do link inclui o título do recurso (claro fora de contexto)',
+    (await b.eval(`document.querySelector('.detail__access a').textContent`)) === `Acessar o recurso: ${origin}`,
+    await b.eval(`document.querySelector('.detail__access a').textContent`),
+  )
   check('Link do recurso (example.org)', (await b.eval(`document.querySelector('.detail__access a').href`)).startsWith('https://example.org/'))
+  check('"Voltar ao catálogo" com alvo de pelo menos 24px de altura (2.5.8)', (await b.eval(`document.querySelector('.back-link').getBoundingClientRect().height`)) >= 24)
   check('Aviso de recurso fictício', await b.eval(`document.querySelector('.notice').textContent.includes('fictício')`))
   await shot('04-detalhe-desktop')
   await focusControl('Voltar ao catálogo')
@@ -324,6 +350,24 @@ try {
     'a: Caminho da água: do rio à torneira',
   ]
   check('Ordem de tabulação', JSON.stringify(order) === JSON.stringify(expected), order.join(' | '))
+  // Percurso completo: o Tab precisa passar por TODOS os elementos focáveis, na
+  // ordem do documento, e o Shift+Tab precisa voltar (sem armadilha de teclado).
+  await b.goto(`${BASE}/`)
+  await waitLoaded()
+  const focusables = await b.eval(`[...document.querySelectorAll('a[href], button, input, select')].filter((e) => e.offsetParent !== null || e.classList.contains('skip-link')).length`)
+  const visited = []
+  for (let i = 0; i < focusables; i++) {
+    await b.tab()
+    visited.push(await b.eval(`[...document.querySelectorAll('a[href], button, input, select')].indexOf(document.activeElement)`))
+  }
+  const inOrder = visited.every((index, i) => index === i)
+  check(`Tab percorre os ${focusables} elementos focáveis na ordem do documento`, inOrder, JSON.stringify(visited))
+  const back = []
+  for (let i = 0; i < focusables - 1; i++) {
+    await b.tab(true)
+    back.push(await b.eval(`[...document.querySelectorAll('a[href], button, input, select')].indexOf(document.activeElement)`))
+  }
+  check('Shift+Tab volta até o início (sem armadilha)', back.at(-1) === 0, JSON.stringify(back))
   await b.goto(`${BASE}/`)
   await waitLoaded()
   await b.tab()
