@@ -538,6 +538,9 @@ input[aria-invalid='true'] {
 }
 
 .back-link {
+  /* Alvo de pelo menos 24px de altura (WCAG 2.5.8). */
+  display: inline-block;
+  padding-block: 0.25rem;
   font-weight: 600;
 }
 

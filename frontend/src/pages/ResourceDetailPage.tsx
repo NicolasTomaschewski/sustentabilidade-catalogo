@@ -125,6 +125,9 @@ export function ResourceDetailPage() {
           <p className="detail__access">
             <a className="button button--primary" href={request.data.link}>
               Acessar o recurso
+              {/* Na lista de links do leitor de tela, o nome fica claro mesmo
+                  fora de contexto; o texto visível continua no início do nome. */}
+              <span className="visually-hidden">: {request.data.title}</span>
             </a>
           </p>
           <p className="notice">
