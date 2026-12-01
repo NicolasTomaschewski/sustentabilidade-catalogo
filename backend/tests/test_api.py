@@ -333,6 +333,10 @@ def test_openapi_documenta_rotas_parametros_e_respostas(client: TestClient) -> N
     paths = spec["paths"]
     assert set(paths) == {RESOURCES, SEARCH, f"{RESOURCES}/{{resource_id}}"}
 
+    assert [op["get"]["operationId"] for op in paths.values()] == [
+        "list_resources", "search_resources", "get_resource",
+    ]  # fmt: skip
+
     list_op = paths[RESOURCES]["get"]
     assert list_op["tags"] == ["Recursos"]
     assert {p["name"] for p in list_op["parameters"]} == {"theme", "format", "page", "page_size"}
@@ -355,3 +359,37 @@ def test_openapi_documenta_rotas_parametros_e_respostas(client: TestClient) -> N
         "agua", "energia", "residuos", "biodiversidade", "mudancas_climaticas",
         "consumo_consciente",
     ]  # fmt: skip
+
+
+# --- Valores numéricos fora do alcance do banco (regressão) ------------------------
+# O SQLite guarda inteiros de até 64 bits. Antes da correção, esses valores
+# chegavam ao banco e causavam OverflowError (HTTP 500).
+
+HUGE = "99999999999999999999"  # maior que o maior inteiro de 64 bits
+INT64_MAX = str(2**63 - 1)
+
+
+@pytest.mark.parametrize(
+    ("url", "params"),
+    [
+        (RESOURCES, {"page": HUGE}),
+        (RESOURCES, {"page": INT64_MAX, "page_size": 50}),  # o deslocamento estoura
+        (SEARCH, {"q": "agua", "page": HUGE}),
+    ],
+)
+def test_pagina_enorme_retorna_lista_vazia_e_nao_500(
+    client: TestClient, url: str, params: dict[str, str]
+) -> None:
+    response = client.get(url, params=params)
+    assert response.status_code == 200
+    body = response.json()
+    assert body["items"] == []
+    assert body["page"] == int(params["page"])
+    assert body["total"] > 0
+
+
+@pytest.mark.parametrize("resource_id", [HUGE, INT64_MAX])
+def test_id_enorme_retorna_404_e_nao_500(client: TestClient, resource_id: str) -> None:
+    response = client.get(f"{RESOURCES}/{resource_id}")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Recurso não encontrado."}
