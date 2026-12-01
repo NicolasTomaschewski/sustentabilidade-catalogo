@@ -1,0 +1,28 @@
+# Registro de uso de IA
+
+Registro das formas em que o assistente **Claude (Claude Code, modelo Claude
+Opus)** foi usado no desenvolvimento. É mantido ao longo do projeto para que a
+declaração de uso de IA no PDF final seja fiel ao que realmente aconteceu.
+
+> **Pendente — revisão do autor.** A coluna "Revisão e confirmação do autor"
+> deve ser preenchida **pelo autor do projeto**, descrevendo o que ele
+> efetivamente revisou, testou ou alterou em cada etapa. O assistente não
+> preenche essa coluna e nenhuma revisão humana deve ser presumida enquanto
+> ela estiver marcada como pendente.
+
+| Etapa | Uso do assistente | Revisão e confirmação do autor |
+|---|---|---|
+| 0 — Planejamento | Inspeção do ambiente; proposta de arquitetura, estrutura de diretórios, dependências, checklist de requisitos e riscos. | ⚠️ **Pendente**: o autor deve confirmar o que revisou e quais decisões aprovou. |
+| 1 — Ambiente | Criação da estrutura de diretórios, ambiente virtual, arquivos de configuração (Ruff, pytest, oxlint, TypeScript, Vite), `.gitignore` e README inicial; execução das verificações. | ⚠️ **Pendente** |
+| 1 — Camada de dados | Modelagem com SQLAlchemy 2 (restrições `CHECK`/`UNIQUE`), normalização de texto para busca, script de carga idempotente, 12 recursos fictícios de demonstração, testes de persistência, integridade e carga, e documentação no README. | ⚠️ **Pendente** |
+| 1 — Correções da revisão | Limites de tamanho garantidos por `CHECK`; refatoração para `create_app(engine)` isolando o banco dos testes; carga automática na primeira inicialização; guarda de testes contra alteração do banco de desenvolvimento; revisão do README (versões testadas, comandos Windows/Linux, `npm ci`, onde cada validação acontece); registro de decisões em `docs/decisoes.md`. | ⚠️ **Pendente** |
+| 1 — Organização e versionamento | Investigação de compatibilidade `httpx`/`httpx2` com FastAPI e Starlette; fixação de `httpx==0.28.1`; configuração do nvm (`nvm alias default 22`); configuração local do e-mail `noreply` do GitHub; preparação dos commits. | ⚠️ **Pendente** |
+
+## Como o assistente foi usado
+
+- **Geração de código e documentação:** o assistente escreveu o código e os
+  textos listados acima, a partir de instruções e decisões do autor.
+- **Execução de verificações:** o assistente executou testes, lint, build e
+  inicialização dos servidores e relatou os resultados obtidos.
+- **Decisões:** as decisões de arquitetura e de escopo foram propostas pelo
+  assistente e aprovadas ou ajustadas pelo autor (ver `docs/decisoes.md`).
