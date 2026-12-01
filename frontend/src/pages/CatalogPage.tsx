@@ -18,6 +18,15 @@ function loadCatalog(criteria: string, signal: AbortSignal): Promise<ResourcePag
   return fetchCatalog(parseCatalogQuery(new URLSearchParams(criteria)), PAGE_SIZE, signal)
 }
 
+/** Id do recurso cujo card deve receber o foco ao voltar do detalhe, se houver. */
+function returnFocusId(state: unknown): number | null {
+  if (typeof state === 'object' && state !== null && 'focusResourceId' in state) {
+    const id = Number(state.focusResourceId)
+    return Number.isSafeInteger(id) ? id : null
+  }
+  return null
+}
+
 /** Texto da região de status: anunciado por leitores de tela quando muda. */
 function statusText(state: RequestState<ResourcePage>): string {
   if (state.status === 'loading') return 'Carregando recursos…'
@@ -44,11 +53,15 @@ export function CatalogPage() {
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null)
   const previousPage = useRef(page)
 
-  // Ao chegar a esta página vindo de outra (por exemplo, do detalhe), o foco vai
-  // para o título, como numa troca de página tradicional. No primeiro
-  // carregamento do site (location.key === 'default'), o foco não é movido.
-  // Calculado uma única vez, na montagem da página.
-  const [focusTitleOnMount] = useState(() => location.key !== 'default')
+  // Para onde vai o foco ao montar a página (calculado uma única vez):
+  // - voltando do detalhe pelo link "Voltar": para o card de onde a pessoa saiu,
+  //   para que ela continue a navegação do mesmo ponto;
+  // - vindo de outra página por outro caminho: para o título, como numa troca
+  //   de página tradicional;
+  // - no primeiro carregamento do site (location.key === 'default'): o foco não é movido.
+  const [returnToCard] = useState(() => returnFocusId(location.state))
+  const [focusTitleOnMount] = useState(() => location.key !== 'default' && returnToCard === null)
+  const returnedFocus = useRef(false)
 
   useEffect(() => {
     document.title = DOCUMENT_TITLE
@@ -57,6 +70,22 @@ export function CatalogPage() {
   useEffect(() => {
     if (focusTitleOnMount) titleRef.current?.focus()
   }, [focusTitleOnMount])
+
+  useEffect(() => {
+    // Só depois que os cards carregam, e uma única vez.
+    if (returnToCard === null || returnedFocus.current || state.status === 'loading') return
+    returnedFocus.current = true
+    const cardLink = document.getElementById(`recurso-${returnToCard}`)
+    if (cardLink) cardLink.focus()
+    else titleRef.current?.focus() // o card não está mais na lista: vai para o título
+  }, [returnToCard, state.status])
+
+  function handleRetry() {
+    retry()
+    // O botão "Tentar novamente" some durante a nova tentativa; o foco vai para
+    // o título "Resultados", logo acima da região que anuncia o resultado.
+    resultsHeadingRef.current?.focus()
+  }
 
   useEffect(() => {
     // Ao trocar de página de resultados, o foco vai para o título "Resultados":
@@ -86,9 +115,6 @@ export function CatalogPage() {
       </section>
 
       <SearchForm
-        // Recria o formulário quando a URL muda (ex.: botão Voltar), para que os
-        // campos mostrem os critérios realmente aplicados.
-        key={currentSearch}
         initial={{ search, theme, format }}
         onSubmit={(criteria) => goTo({ ...criteria, page: 1 })}
         onClear={() => goTo({ search: '', theme: '', format: '', page: 1 })}
@@ -108,15 +134,11 @@ export function CatalogPage() {
         </p>
 
         <div aria-busy={state.status === 'loading'}>
-          {state.status === 'loading' && (
-            <StatusMessage variant="loading" title="Carregando recursos…" />
-          )}
-
           {state.status === 'error' && (
             <StatusMessage
               variant="error"
               title="Não foi possível carregar os recursos."
-              onRetry={retry}
+              onRetry={handleRetry}
             >
               <p>{state.error.message}</p>
             </StatusMessage>

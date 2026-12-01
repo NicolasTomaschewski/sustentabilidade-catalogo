@@ -1,14 +1,15 @@
 import type { ReactNode } from 'react'
 
 interface StatusMessageProps {
-  variant: 'loading' | 'error' | 'empty'
+  variant: 'error' | 'empty'
   title: string
   children?: ReactNode
   onRetry?: () => void
 }
 
 /**
- * Bloco visual para os estados de carregamento, erro e ausência de resultados.
+ * Bloco visual para os estados de erro e de ausência de resultados. (O
+ * carregamento é indicado só pelo texto da região de status e do título, sem repetição.)
  * O anúncio para leitores de tela é feito pela região role="status" da página;
  * este bloco não é uma região "live", para evitar anúncios duplicados.
  */

@@ -56,10 +56,21 @@ export function ResourceDetailPage() {
     if (navigatedHere && request.status !== 'loading') titleRef.current?.focus()
   }, [heading, request.status, navigatedHere])
 
+  function handleRetry() {
+    retry()
+    // O botão "Tentar novamente" some durante a nova tentativa: foco no título.
+    titleRef.current?.focus()
+  }
+
   return (
     <article className="detail">
       <p>
-        <Link to={{ pathname: '/', search: catalogSearch }} className="back-link">
+        <Link
+          to={{ pathname: '/', search: catalogSearch }}
+          // Ao voltar, o catálogo devolve o foco ao card deste recurso.
+          state={id === null ? undefined : { focusResourceId: id }}
+          className="back-link"
+        >
           <span aria-hidden="true">← </span>Voltar ao catálogo
         </Link>
       </p>
@@ -67,10 +78,6 @@ export function ResourceDetailPage() {
       <h1 ref={titleRef} tabIndex={-1}>
         {heading}
       </h1>
-
-      {request.status === 'loading' && (
-        <StatusMessage variant="loading" title="Carregando informações do recurso…" />
-      )}
 
       {notFound && (
         <StatusMessage variant="empty" title="Não encontramos este recurso.">
@@ -82,7 +89,7 @@ export function ResourceDetailPage() {
       )}
 
       {request.status === 'error' && !notFound && (
-        <StatusMessage variant="error" title="Não foi possível carregar o recurso." onRetry={retry}>
+        <StatusMessage variant="error" title="Não foi possível carregar o recurso." onRetry={handleRetry}>
           <p>{request.error.message}</p>
         </StatusMessage>
       )}

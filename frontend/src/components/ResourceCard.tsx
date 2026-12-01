@@ -13,7 +13,8 @@ export function ResourceCard({ resource, catalogSearch }: ResourceCardProps) {
   return (
     <article className="card">
       <h3 className="card__title">
-        <Link to={`/recursos/${resource.id}`} state={{ catalogSearch }}>
+        {/* O id permite devolver o foco a este link ao voltar do detalhe. */}
+        <Link id={`recurso-${resource.id}`} to={`/recursos/${resource.id}`} state={{ catalogSearch }}>
           {resource.title}
         </Link>
       </h3>

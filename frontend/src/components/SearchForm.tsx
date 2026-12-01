@@ -25,7 +25,29 @@ export function SearchForm({ initial, onSubmit, onClear }: SearchFormProps) {
   const searchInput = useRef<HTMLInputElement>(null)
   const id = useId()
 
+  // Quando os critérios aplicados mudam por fora do formulário (por exemplo,
+  // botões Voltar/Avançar do navegador), os campos são atualizados para refleti-los.
+  // O formulário NÃO é recriado: recriá-lo destruiria o elemento com foco
+  // (o botão "Buscar"), e o foco se perderia. Padrão do React para ajustar
+  // estado quando uma prop muda: comparar com o valor anterior durante a renderização.
+  const appliedKey = `${initial.search}|${initial.theme}|${initial.format}`
+  const [syncedKey, setSyncedKey] = useState(appliedKey)
+  if (syncedKey !== appliedKey) {
+    setSyncedKey(appliedKey)
+    setSearch(initial.search)
+    setTheme(initial.theme)
+    setFormat(initial.format)
+    setError(null)
+  }
+
   const hasCriteria = Boolean(initial.search || initial.theme || initial.format)
+
+  function handleClear() {
+    onClear()
+    // O botão "Limpar filtros" deixa de existir depois de limpar; o foco vai
+    // para o início do formulário, em vez de se perder.
+    searchInput.current?.focus()
+  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -106,7 +128,7 @@ export function SearchForm({ initial, onSubmit, onClear }: SearchFormProps) {
           Buscar
         </button>
         {hasCriteria && (
-          <button type="button" className="button button--secondary" onClick={onClear}>
+          <button type="button" className="button button--secondary" onClick={handleClear}>
             Limpar filtros
           </button>
         )}
