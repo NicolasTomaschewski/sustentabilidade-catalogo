@@ -122,18 +122,20 @@ export function ResourceDetailPage() {
             </div>
           </dl>
 
+          {/* O aviso vem ANTES do botão: a pessoa sabe que o link é ilustrativo
+              antes de clicar, e não depois de sair do catálogo. */}
+          <p className="notice">
+            Este é um recurso fictício de demonstração. O link abaixo leva a{' '}
+            <span className="nowrap">example.org</span>, um domínio reservado para exemplos, e
+            não a um conteúdo publicado.
+          </p>
           <p className="detail__access">
             <a className="button button--primary" href={request.data.link}>
-              Acessar o recurso
+              Acessar o recurso (link ilustrativo)
               {/* Na lista de links do leitor de tela, o nome fica claro mesmo
                   fora de contexto; o texto visível continua no início do nome. */}
               <span className="visually-hidden">: {request.data.title}</span>
             </a>
-          </p>
-          <p className="notice">
-            Este é um recurso fictício de demonstração: o link aponta para{' '}
-            <span className="nowrap">example.org</span>, um domínio reservado para exemplos, e
-            não leva a um conteúdo publicado.
           </p>
         </>
       )}

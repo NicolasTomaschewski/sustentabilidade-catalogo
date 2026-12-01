@@ -22,6 +22,7 @@ declaração de uso de IA no PDF final seja fiel ao que realmente aconteceu.
 | 3 — Interface web | Proposta visual e de componentes; implementação das páginas, componentes, serviço da API e estilos; teste de consistência de rótulos; validação em navegador real (Chrome headless controlado por script) com screenshots; correções de layout encontradas nas screenshots; documentação. | ⚠️ **Pendente** |
 | 3 — Acessibilidade | Revisão das pendências; roteiro de validação em navegador incluído no repositório; correções de foco, layout e contraste (com verificações escritas antes das correções); execução do axe-core e análise dos itens de revisão manual; testes de ampliação de texto, espaçamento e reflow; documentação em `docs/acessibilidade.md` e roteiro do teste com leitor de tela (a ser executado pelo autor). | ⚠️ **Pendente** |
 | 3 — Auditoria de acessibilidade | Auditoria da árvore de acessibilidade (regiões, títulos, nomes, regiões live, tamanho de alvos) e revisão de código dos 12 itens da atividade; seis correções com verificações no roteiro; matriz de evidências em `docs/acessibilidade.md`. | ⚠️ **Pendente** |
+| 3 — Ajuste do link ilustrativo | A partir de uma observação do autor ao explorar a interface: aviso de recurso fictício movido para antes do botão e "(link ilustrativo)" no texto do botão; verificações no roteiro. | ⚠️ **Pendente** |
 
 ## Como o assistente foi usado
 

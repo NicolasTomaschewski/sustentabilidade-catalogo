@@ -82,6 +82,7 @@ Decisões de implementação tomadas na etapa da API:
 | axe-core executado de uma cópia temporária, fora do projeto | Ferramenta de verificação, não de execução: não precisa ser dependência. |
 | Erro de validação dentro de uma região `aria-live` sempre presente | Mudar só a descrição de um campo já focado não é anunciado; a região garante o anúncio (com risco aceito de anúncio duplo quando o foco vem do botão). |
 | "Buscar" com os mesmos critérios consulta de novo | Sem isso a ação não tinha nenhum retorno, nem visual nem falado. |
+| Aviso de dado fictício antes do botão do recurso, que diz "(link ilustrativo)" | Ao explorar a interface, o autor só descobria que o link era fictício depois de sair do catálogo para o example.org. |
 | `role="list"` explícito na lista de cards | O Safari remove a semântica de `<ul>` com `list-style: none`; a regra de lint de papel redundante foi desativada só nessa linha. |
 
 ## Fora do escopo

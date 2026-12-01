@@ -242,9 +242,13 @@ try {
       JSON.stringify(['Tema', 'Formato', 'Faixa etária recomendada', 'Licença']),
   )
   check(
-    'Nome acessível do link inclui o título do recurso (claro fora de contexto)',
-    (await b.eval(`document.querySelector('.detail__access a').textContent`)) === `Acessar o recurso: ${origin}`,
+    'Botão do recurso avisa que o link é ilustrativo e inclui o título no nome acessível',
+    (await b.eval(`document.querySelector('.detail__access a').textContent`)) === `Acessar o recurso (link ilustrativo): ${origin}`,
     await b.eval(`document.querySelector('.detail__access a').textContent`),
+  )
+  check(
+    'Aviso de recurso fictício aparece ANTES do botão (a pessoa sabe antes de clicar)',
+    await b.eval(`Boolean(document.querySelector('.notice').compareDocumentPosition(document.querySelector('.detail__access a')) & Node.DOCUMENT_POSITION_FOLLOWING)`),
   )
   check('Link do recurso (example.org)', (await b.eval(`document.querySelector('.detail__access a').href`)).startsWith('https://example.org/'))
   check('"Voltar ao catálogo" com alvo de pelo menos 24px de altura (2.5.8)', (await b.eval(`document.querySelector('.back-link').getBoundingClientRect().height`)) >= 24)

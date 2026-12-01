@@ -27,7 +27,7 @@ Datas: revisão automatizada e auditoria de código em 01/12/2026.
 ### 2.1 Roteiro em navegador real (`npm run test:e2e`)
 
 Chrome 158 headless controlado pelo Chrome DevTools Protocol, sem dependências
-(`frontend/e2e/`). Resultado na última execução: **93 de 93 verificações
+(`frontend/e2e/`). Resultado na última execução: **94 de 94 verificações
 aprovadas**, incluindo, além das funcionalidades:
 
 - percurso completo por Tab de todos os elementos focáveis, na ordem do
@@ -94,7 +94,7 @@ com erro de validação, no detalhe e em recurso inexistente:
 | Regiões (landmarks) | Catálogo: banner, busca "Buscar e filtrar recursos", principal, região "Resultados", navegação "Paginação dos resultados", rodapé. Detalhe: banner, principal, rodapé |
 | Títulos | Catálogo: h1 → h2 "Resultados" → h3 por card. Detalhe: h1 → h2 "Informações do recurso". Sem saltos de nível |
 | Campos | Busca: caixa de pesquisa "Palavra-chave", com a dica como descrição; no erro, `invalid=true` e o erro incluído na descrição. Tema e Formato: caixas de combinação com nome |
-| Botões e links | Nenhum sem nome; nomes descritivos ("Próxima página", títulos dos recursos, "Acessar o recurso: {título}") |
+| Botões e links | Nenhum sem nome; nomes descritivos ("Próxima página", títulos dos recursos, "Acessar o recurso (link ilustrativo): {título}") |
 | Regiões live | `status` (polite, atômica) para resultados; região polite do formulário para erros |
 | Tamanho dos alvos (2.5.8) | Todos com 24px ou mais, exceto "Ver todos os recursos" (22px), que está dentro de uma frase — caso isento pelo critério |
 
@@ -119,7 +119,8 @@ com erro de validação, no detalhe e em recurso inexistente:
 | A introdução virava uma "região" (landmark) a mais por ter `aria-labelledby` | `CatalogPage.tsx` | 1.3.1 (boa prática) | Seção sem nome acessível |
 | Lista de cards poderia perder a semântica de lista no Safari/VoiceOver (`list-style: none`) | `ResourceList.tsx` | 1.3.1 | `role="list"` explícito (regra de lint de papel redundante desativada só nessa linha, com justificativa) |
 | "Voltar ao catálogo" com 22px de altura (aprovado apenas pela exceção de espaçamento) | `global.css` | 2.5.8 | Altura mínima de 24px |
-| Link "Acessar o recurso" vago na lista de links do leitor de tela | `ResourceDetailPage.tsx` | 2.4.4 (melhoria; já atendido pelo contexto) | Nome acessível "Acessar o recurso: {título}" |
+| Link "Acessar o recurso" vago na lista de links do leitor de tela | `ResourceDetailPage.tsx` | 2.4.4 (melhoria; já atendido pelo contexto) | Nome acessível "Acessar o recurso (link ilustrativo): {título}" |
+| O aviso de que o link é fictício vinha depois do botão: a pessoa só descobria ao sair do catálogo (encontrado em uso pelo autor) | `ResourceDetailPage.tsx` | 3.2 Previsibilidade / clareza | Aviso antes do botão e "(link ilustrativo)" no texto do botão |
 
 ## 3.1 Matriz dos 12 itens da atividade
 
