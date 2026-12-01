@@ -58,6 +58,23 @@ Decisões de implementação tomadas na etapa da API:
 | `%` e `_` escapados no `LIKE` | Sem escape, `_` e `%` funcionariam como curingas e trariam resultados indevidos. |
 | 404 de rota inexistente e 405 também em português | Mantém o formato `{"detail": ...}` consistente em todos os erros, não apenas nos gerados pelas rotas. |
 | Mensagens 422 traduzidas por tipo de erro; tipos sem tradução mantêm a mensagem original | Preserva a informação útil (`loc`, `type`) e evita perder detalhes em casos não previstos. |
+| Página além do fim é respondida sem consultar o banco; id acima de 2⁶³−1 é tratado como inexistente | Corrige um erro encontrado na revisão: números enormes causavam `OverflowError` no SQLite e HTTP 500. A correção aplica as regras já aprovadas (J: página além do fim → 200 vazio; id inexistente → 404) em vez de criar limites novos. |
+| Erros 500 registrados apenas pelo servidor (uvicorn) | O Starlette relança a exceção depois que o handler responde, e o uvicorn grava o stack trace. Um log próprio no handler duplicava o registro. |
+| `operationId` = nome da função da rota (`list_resources`, `search_resources`, `get_resource`) | Identificadores curtos e estáveis na especificação OpenAPI, úteis para geradores de cliente. |
+
+## Interface web
+
+| Decisão | Motivo |
+|---|---|
+| Estado da busca e dos filtros na URL (`?busca=&tema=&formato=&pagina=`) | Uma única fonte de estado; Voltar/Avançar, recarregar e compartilhar funcionam. |
+| Filtros aplicados ao enviar o formulário, não ao mudar o `<select>` | Com teclado, as setas trocam a opção uma a uma; aplicar a cada troca geraria várias requisições e anúncios. |
+| `taxonomy.json` como fonte dos rótulos e dos tipos `Theme`/`Format` | O TypeScript deriva os tipos das chaves; um teste do backend compara as chaves com os enums (decisão N). |
+| `services/api.ts` concentra a comunicação; `useApiRequest` concentra os estados | Sem chamadas `fetch` espalhadas; carregamento, erro e "Tentar novamente" iguais nas duas páginas. Requisições antigas são canceladas (`AbortController`). |
+| `useApiRequest(loader, arg)` com função de carga fixa e argumento primitivo | Evita memorização manual (`useCallback`) e qualquer supressão de regras de lint dos hooks. |
+| Região `role="status"` explícita, e não o elemento `<output>` | O anúncio de `<output>` como região "live" varia entre leitores de tela; a regra de lint que sugere `<output>` foi desativada só nessa linha, com a justificativa no código. |
+| Foco: título "Resultados" ao paginar; título da página ao navegar para outra rota; não move o foco no primeiro carregamento | O link de paginação clicado pode desaparecer; numa troca de rota, o leitor de tela começa pelo conteúdo novo. |
+| 6 itens por página | Preenche duas linhas da grade de três colunas e permite demonstrar a paginação com os 12 recursos. |
+| Mensagem própria para 502/503/504 | Com a API fora do ar, o usuário vê "serviço indisponível", e não um código técnico. |
 
 ## Fora do escopo
 

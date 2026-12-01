@@ -18,6 +18,8 @@ declaração de uso de IA no PDF final seja fiel ao que realmente aconteceu.
 | 1 — Correções da revisão | Limites de tamanho garantidos por `CHECK`; refatoração para `create_app(engine)` isolando o banco dos testes; carga automática na primeira inicialização; guarda de testes contra alteração do banco de desenvolvimento; revisão do README (versões testadas, comandos Windows/Linux, `npm ci`, onde cada validação acontece); registro de decisões em `docs/decisoes.md`. | ⚠️ **Pendente** |
 | 1 — Organização e versionamento | Investigação de compatibilidade `httpx`/`httpx2` com FastAPI e Starlette; fixação de `httpx==0.28.1`; configuração do nvm (`nvm alias default 22`); configuração local do e-mail `noreply` do GitHub; preparação dos commits. | ⚠️ **Pendente** |
 | 2 — API REST | Implementação das rotas de listagem, busca e detalhe, schemas Pydantic, camada de consultas, tratamento de erros em português e documentação OpenAPI; testes da API; execução real da API com testes via `curl`; documentação no README. | ⚠️ **Pendente** |
+| 2 — Revisão do backend | Revisão de organização, exceções, validação, respostas, nomenclatura e OpenAPI; identificação e correção de erro 500 com números enormes (testes de regressão escritos antes da correção); remoção de log duplicado de erros; `operationId` simplificados; exemplos reais no README capturados com `curl`. | ⚠️ **Pendente** |
+| 3 — Interface web | Proposta visual e de componentes; implementação das páginas, componentes, serviço da API e estilos; teste de consistência de rótulos; validação em navegador real (Chrome headless controlado por script) com screenshots; correções de layout encontradas nas screenshots; documentação. | ⚠️ **Pendente** |
 
 ## Como o assistente foi usado
 

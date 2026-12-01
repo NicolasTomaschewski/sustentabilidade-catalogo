@@ -7,8 +7,8 @@ Sustentabilidade para o público juvenil*).
 O projeto é composto por uma **API REST** (FastAPI + SQLite) e uma
 **interface web acessível** (React + TypeScript + Vite) que consome a API.
 
-> **Estado atual:** API REST concluída (listagem com filtros e paginação,
-> busca e detalhe), com testes. A interface web ainda será implementada.
+> **Estado atual:** API REST e interface web implementadas. A revisão de
+> acessibilidade (WCAG 2.2 AA) com avaliação manual ainda será feita.
 
 ## Tecnologias
 
@@ -42,11 +42,19 @@ O projeto é composto por uma **API REST** (FastAPI + SQLite) e uma
 │   ├── requirements-dev.txt # dependências de desenvolvimento (inclui as de execução)
 │   └── pyproject.toml       # configuração do Ruff e do pytest
 ├── frontend/
-│   ├── src/                 # código da interface (React + TypeScript)
+│   ├── src/
+│   │   ├── main.tsx, App.tsx  # roteamento e layout (cabeçalho, conteúdo, rodapé)
+│   │   ├── pages/           # CatalogPage, ResourceDetailPage, NotFoundPage
+│   │   ├── components/      # formulário, cards, lista, paginação, selos, mensagens
+│   │   ├── services/api.ts  # toda a comunicação com a API
+│   │   ├── hooks/useApiRequest.ts  # estados de carregamento, erro e sucesso
+│   │   ├── taxonomy.json    # temas e formatos: valor da API → rótulo em português
+│   │   ├── types.ts, labels.ts, catalogUrl.ts, searchRules.ts
+│   │   └── styles/global.css
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json    # versões exatas das dependências (usado por npm ci)
-│   └── vite.config.ts       # inclui o proxy /api → API em desenvolvimento
+│   └── vite.config.ts       # proxy /api → API (desenvolvimento e preview)
 ├── docs/                    # decisões do projeto e registro de uso de IA
 └── .nvmrc                   # versão do Node.js usada no desenvolvimento
 ```
@@ -226,8 +234,16 @@ em <http://127.0.0.1:8000/docs> e especificação OpenAPI em
   - `%` e `_` são tratados como caracteres comuns, não como curingas;
   - termo ausente, vazio, só com espaços, com menos de 2 ou mais de 100
     caracteres, ou sem letras/números → **422**.
-- **Parâmetros desconhecidos** (por exemplo, `?tema=agua`) são **ignorados**,
-  comportamento padrão do FastAPI.
+- **Números muito grandes:** uma página muito além da última retorna 200 com
+  `items` vazio, como qualquer página além do fim; um id maior do que o
+  banco consegue armazenar retorna 404, como qualquer id inexistente.
+- **Comportamentos padrão do FastAPI**, mantidos e documentados:
+  - parâmetros desconhecidos (por exemplo, `?tema=agua`) são **ignorados**;
+  - se um parâmetro for repetido (`?theme=agua&theme=energia`), vale o
+    **último** valor;
+  - uma barra no final do endereço (`/api/v1/resources/`) gera um
+    redirecionamento (HTTP 307) para o endereço sem a barra;
+  - somente o método GET é aceito; os demais, inclusive HEAD, retornam 405.
 
 ### Erros
 
@@ -244,7 +260,53 @@ internos: o rastreamento completo vai apenas para o log do servidor.
 
 ### Exemplos
 
-Filtros combinados:
+Respostas reais, capturadas com `curl` contra a API em execução com os
+dados de demonstração.
+
+**Listagem paginada (primeira página, 2 itens por página)** — HTTP 200
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/resources?page_size=2"
+```
+
+```json
+{
+  "items": [
+    {
+      "id": 1,
+      "title": "Caminho da água: do rio à torneira",
+      "description": "Vídeo curto que acompanha o percurso da água desde a captação no rio até a chegada às casas, passando pelo tratamento e pela distribuição.",
+      "theme": "agua",
+      "format": "video",
+      "age_range": {
+        "min": 10,
+        "max": 14
+      },
+      "link": "https://example.org/demo/recursos/caminho-da-agua",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    },
+    {
+      "id": 11,
+      "title": "Consumo consciente: antes de comprar, pense",
+      "description": "Texto com perguntas para refletir antes de uma compra e exemplos de como reutilizar, consertar e compartilhar objetos.",
+      "theme": "consumo_consciente",
+      "format": "texto",
+      "age_range": {
+        "min": 13,
+        "max": 18
+      },
+      "link": "https://example.org/demo/recursos/consumo-consciente",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    }
+  ],
+  "total": 12,
+  "page": 1,
+  "page_size": 2,
+  "total_pages": 6
+}
+```
+
+**Filtros combinados: tema e formato** — HTTP 200
 
 ```bash
 curl "http://127.0.0.1:8000/api/v1/resources?theme=agua&format=video"
@@ -259,7 +321,10 @@ curl "http://127.0.0.1:8000/api/v1/resources?theme=agua&format=video"
       "description": "Vídeo curto que acompanha o percurso da água desde a captação no rio até a chegada às casas, passando pelo tratamento e pela distribuição.",
       "theme": "agua",
       "format": "video",
-      "age_range": {"min": 10, "max": 14},
+      "age_range": {
+        "min": 10,
+        "max": 14
+      },
       "link": "https://example.org/demo/recursos/caminho-da-agua",
       "license": "Recurso fictício de demonstração — sem licença de uso"
     }
@@ -271,33 +336,145 @@ curl "http://127.0.0.1:8000/api/v1/resources?theme=agua&format=video"
 }
 ```
 
-Busca com várias palavras, em qualquer ordem:
+**Filtros sem resultado** — HTTP 200
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/resources?theme=mudancas_climaticas&format=jogo"
+```
+
+```json
+{
+  "items": [],
+  "total": 0,
+  "page": 1,
+  "page_size": 10,
+  "total_pages": 0
+}
+```
+
+**Página além da última (`items` vazio, `total` real)** — HTTP 200
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/resources?page=3"
+```
+
+```json
+{
+  "items": [],
+  "total": 12,
+  "page": 3,
+  "page_size": 10,
+  "total_pages": 2
+}
+```
+
+**Busca com duas palavras em ordem diferente da do título** — HTTP 200
 
 ```bash
 curl "http://127.0.0.1:8000/api/v1/resources/search?q=solar%20energia"
 ```
 
-Recurso inexistente (HTTP 404):
+```json
+{
+  "items": [
+    {
+      "id": 4,
+      "title": "Energia solar explicada para iniciantes",
+      "description": "Vídeo que explica como os painéis fotovoltaicos transformam a luz do Sol em eletricidade e onde essa tecnologia já é usada no Brasil.",
+      "theme": "energia",
+      "format": "video",
+      "age_range": {
+        "min": 12,
+        "max": 17
+      },
+      "link": "https://example.org/demo/recursos/energia-solar-iniciantes",
+      "license": "Recurso fictício de demonstração — sem licença de uso"
+    }
+  ],
+  "total": 1,
+  "page": 1,
+  "page_size": 10,
+  "total_pages": 1
+}
+```
+
+**Detalhe de um recurso** — HTTP 200
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/resources/4"
+```
+
+```json
+{
+  "id": 4,
+  "title": "Energia solar explicada para iniciantes",
+  "description": "Vídeo que explica como os painéis fotovoltaicos transformam a luz do Sol em eletricidade e onde essa tecnologia já é usada no Brasil.",
+  "theme": "energia",
+  "format": "video",
+  "age_range": {
+    "min": 12,
+    "max": 17
+  },
+  "link": "https://example.org/demo/recursos/energia-solar-iniciantes",
+  "license": "Recurso fictício de demonstração — sem licença de uso"
+}
+```
+
+**Recurso inexistente** — HTTP 404
 
 ```bash
 curl "http://127.0.0.1:8000/api/v1/resources/999"
 ```
 
 ```json
-{"detail": "Recurso não encontrado."}
+{
+  "detail": "Recurso não encontrado."
+}
 ```
 
-Parâmetro inválido (HTTP 422):
+**Termo de busca curto demais (`" a "` vira `"a"` após remover os espaços)** — HTTP 422
 
 ```bash
-curl "http://127.0.0.1:8000/api/v1/resources?page_size=51"
+curl "http://127.0.0.1:8000/api/v1/resources/search?q=%20a%20"
 ```
 
 ```json
 {
   "detail": [
     {
-      "loc": ["query", "page_size"],
+      "loc": [
+        "query",
+        "q"
+      ],
+      "msg": "O termo de busca deve ter entre 2 e 100 caracteres, desconsiderando espaços nas extremidades.",
+      "type": "value_error"
+    }
+  ]
+}
+```
+
+**Vários parâmetros inválidos (um item por problema)** — HTTP 422
+
+```bash
+curl "http://127.0.0.1:8000/api/v1/resources?page_size=51&theme=politica"
+```
+
+```json
+{
+  "detail": [
+    {
+      "loc": [
+        "query",
+        "theme"
+      ],
+      "msg": "Valor inválido. Valores aceitos: 'agua', 'energia', 'residuos', 'biodiversidade', 'mudancas_climaticas' ou 'consumo_consciente'.",
+      "type": "enum"
+    },
+    {
+      "loc": [
+        "query",
+        "page_size"
+      ],
       "msg": "Deve ser menor ou igual a 50.",
       "type": "less_than_equal"
     }
@@ -321,8 +498,47 @@ npm run dev
 `npm ci` instala exatamente as versões registradas em `package-lock.json`,
 garantindo uma instalação reproduzível.
 
-Em desenvolvimento, o Vite repassa as requisições para `/api` à API em
-`http://127.0.0.1:8000`, então não é necessário configurar CORS.
+O Vite repassa as requisições para `/api` à API em `http://127.0.0.1:8000`,
+então não é necessário configurar CORS. Para testar o build de produção:
+`npm run build` e `npm run preview` (interface em <http://localhost:4173>,
+com o mesmo proxy).
+
+### Funcionalidades
+
+- **Listagem** em cards, 6 por página, em ordem alfabética.
+- **Busca por palavra-chave** e **filtros por tema e formato**, combináveis,
+  aplicados ao enviar o formulário (botão "Buscar" ou Enter).
+- **Paginação** com "Página anterior" / "Próxima página".
+- **Detalhe** de cada recurso, com tema, formato, faixa etária, licença e
+  link; "Voltar ao catálogo" restaura a busca e os filtros.
+- **Estados** de carregamento, erro (com "Tentar novamente"), nenhum
+  resultado, página inexistente e recurso inexistente.
+
+Os critérios ficam na URL (`/?busca=agua&tema=energia&formato=video&pagina=2`),
+então os botões Voltar/Avançar do navegador, recarregar a página e
+compartilhar o link mantêm a busca. O detalhe fica em `/recursos/{id}`.
+
+### Decisões de interface e acessibilidade
+
+- HTML semântico: `header`, `main`, `footer`, `nav` (paginação), região de
+  busca (`<search>`), lista (`<ul>`) de cards (`<article>`) e hierarquia de
+  títulos `h1` → `h2` → `h3`.
+- Link "Pular para o conteúdo principal" como primeiro item do teclado.
+- Todos os campos com rótulo visível associado (`<label for>`); o placeholder
+  não é usado como rótulo.
+- Erro de validação da busca exibido junto ao campo, associado por
+  `aria-describedby`, com `aria-invalid` e foco levado ao campo.
+- Resultado da busca e dos filtros anunciado por uma região `role="status"`
+  ("3 recursos encontrados. Página 1 de 1."), sem mover o foco.
+- Foco movido só quando necessário: para o título "Resultados" ao trocar de
+  página e para o título da página ao abrir um detalhe ou voltar ao catálogo.
+- Selos de tema e formato sempre com texto (a cor nunca é a única
+  informação); para leitores de tela, prefixados com "Tema:" e "Formato:".
+- Contraste de todos os pares de cores verificado por cálculo (texto ≥ 4,5:1;
+  foco e bordas de campos ≥ 3:1); foco visível com contorno de 3px.
+- Tamanhos em `rem` e layout fluido: sem rolagem horizontal em 320px de
+  largura nem com zoom de 200%.
+- `prefers-reduced-motion` respeitado.
 
 ## Testes e verificações
 
@@ -333,6 +549,9 @@ pytest                  # testes automatizados
 ruff check .            # lint
 ruff format --check .   # formatação
 ```
+
+Um dos testes (`tests/test_frontend_taxonomy.py`) confere que os temas e
+formatos de `frontend/src/taxonomy.json` são exatamente os aceitos pela API.
 
 Os testes usam um banco SQLite **em memória**, criado do zero para cada
 teste. Eles nunca abrem o banco de desenvolvimento, e a própria suíte
@@ -362,6 +581,10 @@ npm run build       # build de produção
   `tsvector` no PostgreSQL).
 - **Swagger UI depende de internet.** A página `/docs` carrega seus arquivos
   JavaScript e CSS de uma CDN; a API e o `/openapi.json` funcionam offline.
+- **Sem testes automatizados no frontend.** A interface foi verificada com
+  lint (incluindo regras de acessibilidade), checagem de tipos, build e um
+  roteiro executado em navegador real; esse roteiro não faz parte do
+  repositório.
 - **Tipagem flexível do SQLite.** O SQLite aceita, por SQL manual, texto em
   colunas inteiras. Pela aplicação isso não ocorre, pois o ORM e a API
   tipam os valores.
