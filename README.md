@@ -7,8 +7,9 @@ Sustentabilidade para o público juvenil*).
 O projeto é composto por uma **API REST** (FastAPI + SQLite) e uma
 **interface web acessível** (React + TypeScript + Vite) que consome a API.
 
-> **Estado atual:** API REST e interface web implementadas. A revisão de
-> acessibilidade (WCAG 2.2 AA) com avaliação manual ainda será feita.
+> **Estado atual:** API REST e interface web implementadas e verificadas.
+> Acessibilidade: verificações automatizadas concluídas; o teste com leitor
+> de tela ainda está pendente (ver [`docs/acessibilidade.md`](docs/acessibilidade.md)).
 
 ## Tecnologias
 
@@ -51,11 +52,12 @@ O projeto é composto por uma **API REST** (FastAPI + SQLite) e uma
 │   │   ├── taxonomy.json    # temas e formatos: valor da API → rótulo em português
 │   │   ├── types.ts, labels.ts, catalogUrl.ts, searchRules.ts
 │   │   └── styles/global.css
+│   ├── e2e/                 # roteiro de validação em navegador real (npm run test:e2e)
 │   ├── index.html
 │   ├── package.json
 │   ├── package-lock.json    # versões exatas das dependências (usado por npm ci)
 │   └── vite.config.ts       # proxy /api → API (desenvolvimento e preview)
-├── docs/                    # decisões do projeto e registro de uso de IA
+├── docs/                    # decisões, acessibilidade e registro de uso de IA
 └── .nvmrc                   # versão do Node.js usada no desenvolvimento
 ```
 
@@ -540,6 +542,10 @@ compartilhar o link mantêm a busca. O detalhe fica em `/recursos/{id}`.
   largura nem com zoom de 200%.
 - `prefers-reduced-motion` respeitado.
 
+O que foi verificado, como e o que ainda está pendente está em
+[`docs/acessibilidade.md`](docs/acessibilidade.md). O projeto **não declara
+conformidade WCAG** enquanto o teste com leitor de tela não for concluído.
+
 ## Testes e verificações
 
 Backend (dentro de `backend/`, com o `.venv` ativado):
@@ -565,6 +571,20 @@ npm run typecheck   # verificação de tipos do TypeScript
 npm run build       # build de produção
 ```
 
+Validação em navegador real (dentro de `frontend/`), com a API e o
+`npm run dev` em execução em outros terminais:
+
+```bash
+npm run test:e2e
+```
+
+O roteiro abre um Chrome headless (sem dependências adicionais) e executa as
+operações da interface — busca, filtros, paginação, detalhe, estados de erro
+e vazio, foco, teclado e larguras de tela — informando cada verificação como
+PASSOU ou FALHOU. As falhas da API são simuladas pelo próprio navegador.
+Requer Google Chrome ou Chromium; se o executável não for `google-chrome`,
+indique-o em `CHROME_PATH` (por exemplo, `CHROME_PATH=chromium npm run test:e2e`).
+
 ## Limitações conhecidas
 
 - **Sem migrações de esquema.** As tabelas são criadas com `create_all`,
@@ -581,10 +601,9 @@ npm run build       # build de produção
   `tsvector` no PostgreSQL).
 - **Swagger UI depende de internet.** A página `/docs` carrega seus arquivos
   JavaScript e CSS de uma CDN; a API e o `/openapi.json` funcionam offline.
-- **Sem testes automatizados no frontend.** A interface foi verificada com
-  lint (incluindo regras de acessibilidade), checagem de tipos, build e um
-  roteiro executado em navegador real; esse roteiro não faz parte do
-  repositório.
+- **Testes do frontend em navegador real, sem testes de componentes.** O
+  roteiro `npm run test:e2e` valida a interface de ponta a ponta; não há
+  testes unitários de componentes (por exemplo, com Vitest).
 - **Tipagem flexível do SQLite.** O SQLite aceita, por SQL manual, texto em
   colunas inteiras. Pela aplicação isso não ocorre, pois o ORM e a API
   tipam os valores.

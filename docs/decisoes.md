@@ -75,6 +75,11 @@ Decisões de implementação tomadas na etapa da API:
 | Foco: título "Resultados" ao paginar; título da página ao navegar para outra rota; não move o foco no primeiro carregamento | O link de paginação clicado pode desaparecer; numa troca de rota, o leitor de tela começa pelo conteúdo novo. |
 | 6 itens por página | Preenche duas linhas da grade de três colunas e permite demonstrar a paginação com os 12 recursos. |
 | Mensagem própria para 502/503/504 | Com a API fora do ar, o usuário vê "serviço indisponível", e não um código técnico. |
+| Formulário de busca não é recriado a cada busca; sincroniza com a URL só em navegações externas | Recriá-lo destruía o botão com foco e o foco se perdia (encontrado na revisão de acessibilidade). |
+| Foco: campo de busca após "Limpar filtros"; título "Resultados" após "Tentar novamente"; card de origem ao voltar do detalhe | O controle usado deixa de existir nesses casos; o foco nunca deve cair no `body`. |
+| Colunas de tema e formato com largura em `rem` no layout de uma linha | Evita cortar o texto das opções mais longas entre 1024 e ~1150px. |
+| Validação em navegador real com Chrome DevTools Protocol, sem dependências (`frontend/e2e/`), em vez de Vitest | Testa a aplicação real (API + interface) de ponta a ponta, inclusive foco e teclado, sem bibliotecas novas; as falhas da API são simuladas pelo próprio navegador. |
+| axe-core executado de uma cópia temporária, fora do projeto | Ferramenta de verificação, não de execução: não precisa ser dependência. |
 
 ## Fora do escopo
 

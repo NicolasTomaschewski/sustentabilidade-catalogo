@@ -20,6 +20,7 @@ declaração de uso de IA no PDF final seja fiel ao que realmente aconteceu.
 | 2 — API REST | Implementação das rotas de listagem, busca e detalhe, schemas Pydantic, camada de consultas, tratamento de erros em português e documentação OpenAPI; testes da API; execução real da API com testes via `curl`; documentação no README. | ⚠️ **Pendente** |
 | 2 — Revisão do backend | Revisão de organização, exceções, validação, respostas, nomenclatura e OpenAPI; identificação e correção de erro 500 com números enormes (testes de regressão escritos antes da correção); remoção de log duplicado de erros; `operationId` simplificados; exemplos reais no README capturados com `curl`. | ⚠️ **Pendente** |
 | 3 — Interface web | Proposta visual e de componentes; implementação das páginas, componentes, serviço da API e estilos; teste de consistência de rótulos; validação em navegador real (Chrome headless controlado por script) com screenshots; correções de layout encontradas nas screenshots; documentação. | ⚠️ **Pendente** |
+| 3 — Acessibilidade | Revisão das pendências; roteiro de validação em navegador incluído no repositório; correções de foco, layout e contraste (com verificações escritas antes das correções); execução do axe-core e análise dos itens de revisão manual; testes de ampliação de texto, espaçamento e reflow; documentação em `docs/acessibilidade.md` e roteiro do teste com leitor de tela (a ser executado pelo autor). | ⚠️ **Pendente** |
 
 ## Como o assistente foi usado
 
