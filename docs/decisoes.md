@@ -80,6 +80,9 @@ Decisões de implementação tomadas na etapa da API:
 | Colunas de tema e formato com largura em `rem` no layout de uma linha | Evita cortar o texto das opções mais longas entre 1024 e ~1150px. |
 | Validação em navegador real com Chrome DevTools Protocol, sem dependências (`frontend/e2e/`), em vez de Vitest | Testa a aplicação real (API + interface) de ponta a ponta, inclusive foco e teclado, sem bibliotecas novas; as falhas da API são simuladas pelo próprio navegador. |
 | axe-core executado de uma cópia temporária, fora do projeto | Ferramenta de verificação, não de execução: não precisa ser dependência. |
+| Erro de validação dentro de uma região `aria-live` sempre presente | Mudar só a descrição de um campo já focado não é anunciado; a região garante o anúncio (com risco aceito de anúncio duplo quando o foco vem do botão). |
+| "Buscar" com os mesmos critérios consulta de novo | Sem isso a ação não tinha nenhum retorno, nem visual nem falado. |
+| `role="list"` explícito na lista de cards | O Safari remove a semântica de `<ul>` com `list-style: none`; a regra de lint de papel redundante foi desativada só nessa linha. |
 
 ## Fora do escopo
 

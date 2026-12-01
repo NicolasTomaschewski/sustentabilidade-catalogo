@@ -21,6 +21,7 @@ declaração de uso de IA no PDF final seja fiel ao que realmente aconteceu.
 | 2 — Revisão do backend | Revisão de organização, exceções, validação, respostas, nomenclatura e OpenAPI; identificação e correção de erro 500 com números enormes (testes de regressão escritos antes da correção); remoção de log duplicado de erros; `operationId` simplificados; exemplos reais no README capturados com `curl`. | ⚠️ **Pendente** |
 | 3 — Interface web | Proposta visual e de componentes; implementação das páginas, componentes, serviço da API e estilos; teste de consistência de rótulos; validação em navegador real (Chrome headless controlado por script) com screenshots; correções de layout encontradas nas screenshots; documentação. | ⚠️ **Pendente** |
 | 3 — Acessibilidade | Revisão das pendências; roteiro de validação em navegador incluído no repositório; correções de foco, layout e contraste (com verificações escritas antes das correções); execução do axe-core e análise dos itens de revisão manual; testes de ampliação de texto, espaçamento e reflow; documentação em `docs/acessibilidade.md` e roteiro do teste com leitor de tela (a ser executado pelo autor). | ⚠️ **Pendente** |
+| 3 — Auditoria de acessibilidade | Auditoria da árvore de acessibilidade (regiões, títulos, nomes, regiões live, tamanho de alvos) e revisão de código dos 12 itens da atividade; seis correções com verificações no roteiro; matriz de evidências em `docs/acessibilidade.md`. | ⚠️ **Pendente** |
 
 ## Como o assistente foi usado
 

@@ -5,7 +5,7 @@ ainda está pendente**. Ferramentas automáticas não comprovam conformidade com
 WCAG: por isso, **este projeto não declara conformidade WCAG 2.2 AA** enquanto a
 avaliação manual (seção 4) não estiver concluída.
 
-Data da revisão automatizada: 01/12/2026.
+Datas: revisão automatizada e auditoria de código em 01/12/2026.
 
 ## 1. Decisões de acessibilidade na implementação
 
@@ -16,8 +16,8 @@ Data da revisão automatizada: 01/12/2026.
 | Foco visível | Contorno de 3px (`#0b5394`, ≥ 7,2:1 sobre os fundos claros; branco sobre o cabeçalho verde), nunca removido | `global.css` |
 | Gestão de foco | Mantido no controle usado (buscar); levado ao campo de busca ao limpar filtros; ao título "Resultados" ao trocar de página ou tentar novamente; ao título da página ao abrir um recurso; ao card de origem ao voltar do detalhe. Não é movido no primeiro carregamento. | `SearchForm.tsx`, `CatalogPage.tsx`, `ResourceDetailPage.tsx` |
 | Rótulos | Rótulo visível associado a cada campo (`<label for>`); dica associada por `aria-describedby`; placeholder não usado | `SearchForm.tsx` |
-| Erros de formulário | Mensagem junto ao campo, associada por `aria-describedby`, com `aria-invalid` e foco levado ao campo; ícone decorativo oculto (`aria-hidden`) | `SearchForm.tsx` |
-| Anúncios dinâmicos | Uma única região `role="status"`, sempre presente, com o resumo ("3 recursos encontrados. Página 1 de 1."); o texto só muda quando o resultado muda; o foco não é movido | `CatalogPage.tsx` |
+| Erros de formulário | Mensagem junto ao campo, associada por `aria-describedby`, com `aria-invalid` e foco levado ao campo; exibida dentro de uma região `aria-live` sempre presente, para ser anunciada mesmo com o foco já no campo; ícone decorativo oculto (`aria-hidden`) | `SearchForm.tsx` |
+| Anúncios dinâmicos | Uma única região `role="status"`, sempre presente, com o resumo ("3 recursos encontrados. Página 1 de 1."); o texto só muda quando o resultado muda; o foco não é movido. "Buscar" com os mesmos critérios consulta de novo, para que haja retorno | `CatalogPage.tsx` |
 | Cor | Tema identificado pelo nome no selo, nunca só pela cor; selos prefixados "Tema:"/"Formato:" para leitores de tela | `Badge.tsx` |
 | Texto e zoom | Tamanhos em `rem`, layout fluido, alvos de toque de 44px; `prefers-reduced-motion` respeitado | `global.css` |
 | Idioma e título | `lang="pt-BR"`; `document.title` específico por página | `index.html`, páginas |
@@ -27,9 +27,11 @@ Data da revisão automatizada: 01/12/2026.
 ### 2.1 Roteiro em navegador real (`npm run test:e2e`)
 
 Chrome 158 headless controlado pelo Chrome DevTools Protocol, sem dependências
-(`frontend/e2e/`). Resultado na última execução: **83 de 83 verificações
+(`frontend/e2e/`). Resultado na última execução: **93 de 93 verificações
 aprovadas**, incluindo, além das funcionalidades:
 
+- percurso completo por Tab de todos os elementos focáveis, na ordem do
+  documento, e retorno por Shift+Tab (sem armadilha de teclado);
 - ordem de tabulação do início da página até o primeiro card;
 - "Pular para o conteúdo" visível ao receber foco e levando o foco ao `main`;
 - foco após buscar, limpar filtros, paginar, tentar novamente, abrir e voltar do detalhe;
@@ -82,6 +84,20 @@ e não dependem da borda para serem identificados.
 | Espaçamento de texto (1.4.12) | CSS do critério injetado (altura de linha 1,5; letras 0,12em; palavras 0,16em; parágrafos 2em), em 1280 e 375px | Sem rolagem horizontal nem texto cortado |
 | Reflow (1.4.10) | Largura de 320px | Sem rolagem horizontal (roteiro) |
 
+### 2.5 Árvore de acessibilidade (o que os leitores de tela recebem)
+
+Extraída do Chrome (`Accessibility.getFullAXTree`) no catálogo, no catálogo
+com erro de validação, no detalhe e em recurso inexistente:
+
+| Aspecto | Resultado |
+|---|---|
+| Regiões (landmarks) | Catálogo: banner, busca "Buscar e filtrar recursos", principal, região "Resultados", navegação "Paginação dos resultados", rodapé. Detalhe: banner, principal, rodapé |
+| Títulos | Catálogo: h1 → h2 "Resultados" → h3 por card. Detalhe: h1 → h2 "Informações do recurso". Sem saltos de nível |
+| Campos | Busca: caixa de pesquisa "Palavra-chave", com a dica como descrição; no erro, `invalid=true` e o erro incluído na descrição. Tema e Formato: caixas de combinação com nome |
+| Botões e links | Nenhum sem nome; nomes descritivos ("Próxima página", títulos dos recursos, "Acessar o recurso: {título}") |
+| Regiões live | `status` (polite, atômica) para resultados; região polite do formulário para erros |
+| Tamanho dos alvos (2.5.8) | Todos com 24px ou mais, exceto "Ver todos os recursos" (22px), que está dentro de uma frase — caso isento pelo critério |
+
 ## 3. Problemas encontrados e corrigidos nesta revisão
 
 | Problema | Critério | Correção |
@@ -93,6 +109,34 @@ e não dependem da borda para serem identificados.
 | Opções "Consumo consciente" e "Mudanças climáticas" cortadas nos selects entre 1024 e ~1150px | 1.4.4 / perda de conteúdo | Colunas de tema e formato com largura em `rem`; verificação incluída no roteiro |
 | Contorno de foco do "Pular para o conteúdo" com 1,16:1 sobre o cabeçalho verde | 1.4.11 | Contorno branco (9,11:1) |
 | Texto "Carregando…" repetido na tela | Clareza | Indicado uma única vez |
+
+**Auditoria de código e da árvore de acessibilidade (segunda rodada):**
+
+| Problema | Arquivo / componente | Critério | Correção |
+|---|---|---|---|
+| Erro de validação não anunciado quando o foco já está no campo: só a descrição do campo mudava, e mudar a descrição de um elemento já focado não gera anúncio | `SearchForm.tsx` | 4.1.3, 3.3.1 | Erro exibido dentro de uma região `aria-live` sempre presente |
+| "Buscar" com os mesmos critérios não fazia nada (sem consulta, sem anúncio, sem retorno) | `CatalogPage.tsx` | 4.1.3 / previsibilidade | Consulta de novo; o resultado é reanunciado e o foco permanece em "Buscar" |
+| A introdução virava uma "região" (landmark) a mais por ter `aria-labelledby` | `CatalogPage.tsx` | 1.3.1 (boa prática) | Seção sem nome acessível |
+| Lista de cards poderia perder a semântica de lista no Safari/VoiceOver (`list-style: none`) | `ResourceList.tsx` | 1.3.1 | `role="list"` explícito (regra de lint de papel redundante desativada só nessa linha, com justificativa) |
+| "Voltar ao catálogo" com 22px de altura (aprovado apenas pela exceção de espaçamento) | `global.css` | 2.5.8 | Altura mínima de 24px |
+| Link "Acessar o recurso" vago na lista de links do leitor de tela | `ResourceDetailPage.tsx` | 2.4.4 (melhoria; já atendido pelo contexto) | Nome acessível "Acessar o recurso: {título}" |
+
+## 3.1 Matriz dos 12 itens da atividade
+
+| # | Item | Evidência | Situação |
+|---|---|---|---|
+| 1 | Navegação completa por teclado | Roteiro: Tab percorre todos os 13 elementos focáveis; Shift+Tab volta; todas as operações executadas com teclado (Enter em links e botões) | Verificado (automatizado) |
+| 2 | Ordem lógica de tabulação | Roteiro: ordem igual à do documento e à visual (pular → logotipo → busca → tema → formato → Buscar → cards → paginação) | Verificado (automatizado) |
+| 3 | Foco visível | Contorno de 3px verificado no roteiro; contraste do foco ≥ 7,2:1 (branco 9,1:1 sobre o cabeçalho) | Verificado (automatizado + cálculo) |
+| 4 | Contraste | Cálculo de todos os pares (seção 2.3); axe sem violações de contraste | Verificado (automatizado + cálculo) |
+| 5 | Rótulos associados | Árvore de acessibilidade: todos os campos com nome; axe sem violações | Verificado (automatizado) |
+| 6 | Semântica HTML | Árvore: regiões e lista corretas; revisão de código | Verificado (automatizado + revisão) |
+| 7 | Hierarquia de títulos | Árvore: h1 → h2 → h3, sem saltos | Verificado (automatizado) |
+| 8 | Nomes acessíveis | Árvore: nenhum botão/link sem nome | Verificado (automatizado) |
+| 9 | Compatibilidade com leitores de tela | Árvore de acessibilidade correta; **teste com leitor de tela real não realizado** | **Pendente** (seção 4.1) |
+| 10 | Anúncio dos resultados | Região `status` presente e atualizada (roteiro e árvore); **o anúncio falado não foi ouvido** | Parcial — confirmar na seção 4.1 |
+| 11 | Responsivo e ampliação | Reflow em 320px, larguras 375–1280px, texto a 200%, espaçamento de texto, opções sem corte | Verificado (automatizado + capturas revisadas); zoom manual não testado |
+| 12 | Mensagens de erro compreensíveis | Mensagens em português, com orientação (busca, filtros sem resultado, página/recurso inexistente, API indisponível, falha de conexão) | Verificado (roteiro + revisão) |
 
 ## 4. Pendências — avaliação manual
 
@@ -109,7 +153,8 @@ ouvido; não preencha passos que não foram testados.
 | 2 | Navegar por títulos (tecla **H**) | "Recursos educacionais sobre sustentabilidade" (nível 1), "Resultados" (nível 2), títulos dos cards (nível 3) | |
 | 3 | Navegar por regiões (tecla **M** no Orca) | Banner, busca "Buscar e filtrar recursos", principal, navegação "Paginação dos resultados", informações de conteúdo | |
 | 4 | **Tab** até o campo de busca | "Palavra-chave", campo de texto, e a dica "Procura no título e na descrição…" | |
-| 5 | Digitar "a" e **Enter** | O erro "Digite pelo menos 2 caracteres para buscar." é lido. **Risco:** como o foco já está no campo, o erro pode não ser anunciado — registrar exatamente o que acontece | |
+| 5 | Digitar "a" e **Enter** | O erro "Digite pelo menos 2 caracteres para buscar." é lido (região live). Registrar se é lido uma vez, duas vezes ou nenhuma | |
+| 5b | **Tab** até "Buscar" com "a" no campo e **Enter** | O foco volta ao campo; o erro é lido. Pode ser lido duas vezes (descrição do campo + região live) — registrar | |
 | 6 | Escolher o tema "Água", **Tab** até "Buscar", **Enter** | Anúncio "3 recursos encontrados. Página 1 de 1." sem perder a posição (foco continua em "Buscar") | |
 | 7 | Navegar pelos cards (tecla **H** ou **Tab**) | Título do card como link; depois "Tema: Água", "Formato: Vídeo" e a faixa etária | |
 | 8 | **Enter** em um card | Abre o detalhe e lê o título do recurso | |
@@ -139,4 +184,8 @@ Versões usadas no teste: Orca ____ · Firefox ____ · Data ____
 - **Anúncio de carregamento:** a região de status passa por "Carregando
   recursos…" a cada busca; com respostas rápidas, o leitor de tela pode ler
   esse texto ou interrompê-lo. A ser avaliado no passo 12.
+- **Possível anúncio duplo do erro de validação:** quando o erro surge a
+  partir do botão "Buscar", o foco vai ao campo (que lê a descrição, com o
+  erro) e a região live também anuncia o erro. Foi uma troca consciente: é
+  preferível ouvir o erro duas vezes a não ouvi-lo. A confirmar no passo 5b.
 - **Links dos recursos** apontam para `example.org` (dados fictícios).
