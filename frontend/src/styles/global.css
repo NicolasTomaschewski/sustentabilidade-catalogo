@@ -157,6 +157,11 @@ h2[tabindex='-1']:focus-visible {
   top: var(--space-2);
 }
 
+/* O link aparece sobre o cabeçalho verde: contorno branco para contrastar. */
+.skip-link:focus-visible {
+  outline-color: #ffffff;
+}
+
 /* --- Cabeçalho e rodapé ----------------------------------------------------- */
 
 .site-header {
@@ -282,7 +287,10 @@ input[aria-invalid='true'] {
    deslocar os demais. */
 @media (min-width: 64rem) {
   .search-form {
-    grid-template-columns: 2fr 1fr 1fr auto;
+    /* Tema e formato com largura fixa em rem, suficiente para a opção mais
+       longa ("Consumo consciente") sem cortar o texto; a busca fica com o
+       restante do espaço. Em rem, a largura acompanha o tamanho da fonte. */
+    grid-template-columns: minmax(12rem, 1fr) 14rem 14rem auto;
     align-items: start;
   }
 
@@ -506,10 +514,6 @@ input[aria-invalid='true'] {
 .status-message__title {
   font-weight: 700;
   font-size: 1.125rem;
-}
-
-.status-message--loading {
-  border-left-color: var(--color-border-strong);
 }
 
 .status-message--empty {
