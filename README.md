@@ -8,8 +8,9 @@ O projeto é composto por uma **API REST** (FastAPI + SQLite) e uma
 **interface web acessível** (React + TypeScript + Vite) que consome a API.
 
 > **Estado atual:** API REST e interface web implementadas e verificadas.
-> Acessibilidade: verificações automatizadas concluídas; o teste com leitor
-> de tela ainda está pendente (ver [`docs/acessibilidade.md`](docs/acessibilidade.md)).
+> Acessibilidade: verificações automatizadas concluídas e teste com o leitor
+> de tela Orca realizado; o que ficou sem testar está em
+> [`docs/acessibilidade.md`](docs/acessibilidade.md).
 
 ## Tecnologias
 
@@ -544,7 +545,8 @@ compartilhar o link mantêm a busca. O detalhe fica em `/recursos/{id}`.
 
 O que foi verificado, como e o que ainda está pendente está em
 [`docs/acessibilidade.md`](docs/acessibilidade.md). O projeto **não declara
-conformidade WCAG** enquanto o teste com leitor de tela não for concluído.
+conformidade WCAG**: houve teste com o leitor de tela Orca, mas não com outros
+leitores, dispositivos móveis ou pessoas com deficiência.
 
 ## Testes e verificações
 

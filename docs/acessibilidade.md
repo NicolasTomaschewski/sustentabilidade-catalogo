@@ -2,10 +2,13 @@
 
 Este documento registra **o que foi verificado, como, com qual resultado e o que
 ainda está pendente**. Ferramentas automáticas não comprovam conformidade com a
-WCAG: por isso, **este projeto não declara conformidade WCAG 2.2 AA** enquanto a
-avaliação manual (seção 4) não estiver concluída.
+WCAG, e a avaliação manual (seção 4) foi só parcial: houve teste com o leitor de
+tela Orca no Linux, mas não com NVDA/JAWS, em dispositivos móveis, no modo de
+alto contraste nem com pessoas com deficiência. Por isso, **este projeto não
+declara conformidade WCAG 2.2 AA**.
 
-Datas: revisão automatizada e auditoria de código em 01/12/2026.
+Datas: revisão automatizada e auditoria de código em 01/12/2026; teste com leitor
+de tela (Orca), feito pelo autor, em 06/12/2026.
 
 ## 1. Decisões de acessibilidade na implementação
 
@@ -134,37 +137,37 @@ com erro de validação, no detalhe e em recurso inexistente:
 | 6 | Semântica HTML | Árvore: regiões e lista corretas; revisão de código | Verificado (automatizado + revisão) |
 | 7 | Hierarquia de títulos | Árvore: h1 → h2 → h3, sem saltos | Verificado (automatizado) |
 | 8 | Nomes acessíveis | Árvore: nenhum botão/link sem nome | Verificado (automatizado) |
-| 9 | Compatibilidade com leitores de tela | Árvore de acessibilidade correta; **teste com leitor de tela real não realizado** | **Pendente** (seção 4.1) |
-| 10 | Anúncio dos resultados | Região `status` presente e atualizada (roteiro e árvore); **o anúncio falado não foi ouvido** | Parcial — confirmar na seção 4.1 |
+| 9 | Compatibilidade com leitores de tela | Árvore de acessibilidade correta; teste com Orca 49.4 + Firefox 161: títulos, regiões, rótulos, cards e detalhe lidos como esperado | Verificado com Orca (seção 4.1); NVDA, JAWS e leitores móveis não testados |
+| 10 | Anúncio dos resultados | Região `status` presente e atualizada (roteiro e árvore); anúncio "3 recursos encontrados. Página 1 de 1." ouvido no Orca, sem mover o foco | Verificado (roteiro + Orca, seção 4.1) |
 | 11 | Responsivo e ampliação | Reflow em 320px, larguras 375–1280px, texto a 200%, espaçamento de texto, opções sem corte | Verificado (automatizado + capturas revisadas); zoom manual não testado |
 | 12 | Mensagens de erro compreensíveis | Mensagens em português, com orientação (busca, filtros sem resultado, página/recurso inexistente, API indisponível, falha de conexão) | Verificado (roteiro + revisão) |
 
 ## 4. Pendências — avaliação manual
 
-### 4.1 Leitor de tela (a ser feito pelo autor)
+### 4.1 Leitor de tela (realizado pelo autor em 06/12/2026)
 
-**Ambiente sugerido:** Firefox + Orca (instalado: Orca 49.4). Inicie a API e o
+**Ambiente usado:** Firefox + Orca (instalado: Orca 49.4). Inicie a API e o
 frontend, abra <http://localhost:5173> no Firefox e ative o Orca (comando
 `orca` no terminal). Preencha a coluna "Observado" com o que foi efetivamente
 ouvido; não preencha passos que não foram testados.
 
 | # | Ação | Esperado | Observado |
 |---|---|---|---|
-| 1 | Carregar a página | Título "Catálogo de Recursos sobre Sustentabilidade"; idioma português | |
-| 2 | Navegar por títulos (tecla **H**) | "Recursos educacionais sobre sustentabilidade" (nível 1), "Resultados" (nível 2), títulos dos cards (nível 3) | |
-| 3 | Navegar por regiões (tecla **M** no Orca) | Banner, busca "Buscar e filtrar recursos", principal, navegação "Paginação dos resultados", informações de conteúdo | |
-| 4 | **Tab** até o campo de busca | "Palavra-chave", campo de texto, e a dica "Procura no título e na descrição…" | |
-| 5 | Digitar "a" e **Enter** | O erro "Digite pelo menos 2 caracteres para buscar." é lido (região live). Registrar se é lido uma vez, duas vezes ou nenhuma | |
-| 5b | **Tab** até "Buscar" com "a" no campo e **Enter** | O foco volta ao campo; o erro é lido. Pode ser lido duas vezes (descrição do campo + região live) — registrar | |
-| 6 | Escolher o tema "Água", **Tab** até "Buscar", **Enter** | Anúncio "3 recursos encontrados. Página 1 de 1." sem perder a posição (foco continua em "Buscar") | |
-| 7 | Navegar pelos cards (tecla **H** ou **Tab**) | Título do card como link; depois "Tema: Água", "Formato: Vídeo" e a faixa etária | |
-| 8 | **Enter** em um card | Abre o detalhe e lê o título do recurso | |
-| 9 | Ativar "Voltar ao catálogo" | Volta à lista com o filtro e lê o card de onde saiu | |
-| 10 | Limpar o filtro e ativar "Próxima página" | Lê "Resultados" e anuncia "12 recursos encontrados. Página 2 de 2." | |
-| 11 | Parar a API e recarregar | Anuncia "Não foi possível carregar os recursos."; botão "Tentar novamente" | |
-| 12 | Algum anúncio repetido ou ausente? | Registrar (por exemplo, se "Carregando recursos…" incomoda a cada busca) | |
+| 1 | Carregar a página | Título "Catálogo de Recursos sobre Sustentabilidade"; idioma português | Conforme o esperado (relato do autor) |
+| 2 | Navegar por títulos (tecla **H**) | "Recursos educacionais sobre sustentabilidade" (nível 1), "Resultados" (nível 2), títulos dos cards (nível 3) | Conforme o esperado (relato do autor). O Orca anuncia o nível junto ao texto ("título 1"…), como previsto |
+| 3 | Navegar por regiões (tecla **M** no Orca) | Banner, busca "Buscar e filtrar recursos", principal, navegação "Paginação dos resultados", informações de conteúdo | Conforme o esperado (relato do autor) |
+| 4 | **Tab** até o campo de busca | "Palavra-chave", campo de texto, e a dica "Procura no título e na descrição…" | Conforme o esperado (relato do autor) |
+| 5 | Digitar "a" e **Enter** | O erro "Digite pelo menos 2 caracteres para buscar." é lido (região live). Registrar se é lido uma vez, duas vezes ou nenhuma | Erro lido ao menos uma vez; o autor não reparou se houve repetição |
+| 5b | **Tab** até "Buscar" com "a" no campo e **Enter** | O foco volta ao campo; o erro é lido. Pode ser lido duas vezes (descrição do campo + região live) — registrar | Não realizado (não fazia parte do roteiro resumido usado no teste) |
+| 6 | Escolher o tema "Água", **Tab** até "Buscar", **Enter** | Anúncio "3 recursos encontrados. Página 1 de 1." sem perder a posição (foco continua em "Buscar") | Conforme o esperado (relato do autor): resultado anunciado sem perder a posição |
+| 7 | Navegar pelos cards (tecla **H** ou **Tab**) | Título do card como link; depois "Tema: Água", "Formato: Vídeo" e a faixa etária | Conforme o esperado (relato do autor) |
+| 8 | **Enter** em um card | Abre o detalhe e lê o título do recurso | Conforme o esperado (relato do autor) |
+| 9 | Ativar "Voltar ao catálogo" | Volta à lista com o filtro e lê o card de onde saiu | Conforme o esperado (relato do autor) |
+| 10 | Limpar o filtro e ativar "Próxima página" | Lê "Resultados" e anuncia "12 recursos encontrados. Página 2 de 2." | Conforme o esperado (relato do autor) |
+| 11 | Parar a API e recarregar | Anuncia "Não foi possível carregar os recursos."; botão "Tentar novamente" | Não realizado |
+| 12 | Algum anúncio repetido ou ausente? | Registrar (por exemplo, se "Carregando recursos…" incomoda a cada busca) | Nenhum anúncio ausente ou repetido notado. Observações que não são do site: a voz do sintetizador do sistema é robótica e difícil de entender; o Orca lê cada tecla digitada (eco de teclado, configuração padrão do Orca) |
 
-Versões usadas no teste: Orca ____ · Firefox ____ · Data ____
+Versões usadas no teste: Orca 49.4 · Firefox 161.0 (Linux, sessão Wayland) · Data 06/12/2026
 
 ### 4.2 Outras verificações manuais
 
@@ -184,9 +187,11 @@ Versões usadas no teste: Orca ____ · Firefox ____ · Data ____
   observado no teste manual.
 - **Anúncio de carregamento:** a região de status passa por "Carregando
   recursos…" a cada busca; com respostas rápidas, o leitor de tela pode ler
-  esse texto ou interrompê-lo. A ser avaliado no passo 12.
+  esse texto ou interrompê-lo. No teste com o Orca (passo 12), isso não foi
+  notado como incômodo.
 - **Possível anúncio duplo do erro de validação:** quando o erro surge a
   partir do botão "Buscar", o foco vai ao campo (que lê a descrição, com o
   erro) e a região live também anuncia o erro. Foi uma troca consciente: é
-  preferível ouvir o erro duas vezes a não ouvi-lo. A confirmar no passo 5b.
+  preferível ouvir o erro duas vezes a não ouvi-lo. Não confirmado: o passo 5b
+  não foi realizado.
 - **Links dos recursos** apontam para `example.org` (dados fictícios).

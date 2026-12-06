@@ -1,7 +1,9 @@
 # Registro de uso de IA
 
 Registro das formas em que o assistente **Claude (Claude Code, modelo Claude
-Opus)** foi usado no desenvolvimento. É mantido ao longo do projeto para que a
+Opus)** foi usado no desenvolvimento. Antes dele, o **ChatGPT (OpenAI)** foi
+usado para conversar sobre o projeto e redigir o arquivo de instruções (ver
+"Como o assistente foi usado"). É mantido ao longo do projeto para que a
 declaração de uso de IA no PDF final seja fiel ao que realmente aconteceu.
 
 > **Pendente — revisão do autor.** A coluna "Revisão e confirmação do autor"
@@ -23,12 +25,20 @@ declaração de uso de IA no PDF final seja fiel ao que realmente aconteceu.
 | 3 — Acessibilidade | Revisão das pendências; roteiro de validação em navegador incluído no repositório; correções de foco, layout e contraste (com verificações escritas antes das correções); execução do axe-core e análise dos itens de revisão manual; testes de ampliação de texto, espaçamento e reflow; documentação em `docs/acessibilidade.md` e roteiro do teste com leitor de tela (a ser executado pelo autor). | ⚠️ **Pendente** |
 | 3 — Auditoria de acessibilidade | Auditoria da árvore de acessibilidade (regiões, títulos, nomes, regiões live, tamanho de alvos) e revisão de código dos 12 itens da atividade; seis correções com verificações no roteiro; matriz de evidências em `docs/acessibilidade.md`. | ⚠️ **Pendente** |
 | 3 — Ajuste do link ilustrativo | A partir de uma observação do autor ao explorar a interface: aviso de recurso fictício movido para antes do botão e "(link ilustrativo)" no texto do botão; verificações no roteiro. | ⚠️ **Pendente** |
+| 3 — Teste com leitor de tela | Preparação do roteiro de teste (seção 4.1 de `docs/acessibilidade.md`) e registro do relato do autor; o assistente não ouviu o leitor de tela. | **Teste executado pelo autor** com Orca 49.4 e Firefox 161 em 06/12/2026. |
 
 ## Como o assistente foi usado
 
+- **Arquivo de instruções:** antes do desenvolvimento, o autor conversou
+  sobre o projeto com o **ChatGPT (OpenAI)** e redigiu com o apoio dele o
+  arquivo de instruções do projeto (não publicado). Nele o autor definiu a
+  stack, as funcionalidades, os requisitos de acessibilidade, as regras de
+  trabalho e o que era proibido.
 - **Geração de código e documentação:** o assistente escreveu o código e os
   textos listados acima, a partir de instruções e decisões do autor.
 - **Execução de verificações:** o assistente executou testes, lint, build e
   inicialização dos servidores e relatou os resultados obtidos.
-- **Decisões:** as decisões de arquitetura e de escopo foram propostas pelo
-  assistente e aprovadas ou ajustadas pelo autor (ver `docs/decisoes.md`).
+- **Decisões:** a stack e o escopo foram definidos pelo autor no arquivo de
+  instruções; a arquitetura interna (camadas, restrições no banco, busca,
+  isolamento dos testes) foi proposta pelo assistente e aprovada ou ajustada
+  pelo autor (ver `docs/decisoes.md`).
